@@ -103,3 +103,16 @@ Started: 2026-12-02
 - Confirmed: the solved card's timer works (0:22). The kit screenshot showing 0:00 was just how it was captured.
 - Unresolved: nothing.
 - Tomorrow: Day 6 — water: the downhill rule.
+
+## Day 6 — Water: the downhill rule
+- Works: on T2 the pipe route (1,2) → (1,3) → (2,3) → (3,3) → (3,4) → (3,5) → (2,5) → (1,5) → (1,6) goes around the ridge and delivers water. The water overlay (E) shows wet cells with arrows pointing the way the water flows.
+- Broke it on purpose: removed (2,3) and put a pipe on the ridge at (1,4) → "wet cells stop at (1,3); next cell (1,4) is 1 higher and has no powered pump."
+- How water works, in my own words:
+  - Seeds: every pipe or pump touching the reservoir that is no higher than the reservoir. A touching pipe that sits higher is recorded as `AboveReservoir`.
+  - A BFS spreads from the seeds to neighbouring pipes and pumps. Water may rise by at most the cell's lift: 1 from a powered pump, 0 from anything else. So it flows flat or downhill freely and climbs one level only at a powered pump.
+  - Every refused step becomes a frontier entry (`TooHigh`, or `PumpUnpowered` when an unpowered pump would have lifted it), and `Explain` turns the first one into the sentence the player sees.
+  - `FlowFrom` remembers which cell wetted each cell, which is what the overlay arrows draw.
+  - Power is computed before water, because a pump's lift depends on it.
+- Checked: the old "\u2717 not found in font" warnings in Editor.log all came from play sessions before the Day 5 icon fix was compiled. The Day 6 sessions have no warnings or exceptions, and no ✓/✗ is left in any script, level, scene or asset.
+- Unresolved: nothing.
+- Tomorrow: Day 7 — power: cables, pumps and "every pump is powered".
