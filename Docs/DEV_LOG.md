@@ -53,3 +53,34 @@ Started: 2026-12-02
   - The budget is never decremented; it is always computed from the cells.
 - Unresolved: nothing.
 - Tomorrow: Day 4 — the board on screen: scene, sorting, picking, ghost (Gate G1). Includes the small city-world prep: BoardView under a parent transform.
+
+## Day 4 — The board on screen: scene, sorting, picking, ghost (Gate G1)
+- Works: TTBT → 3 builds `Assets/_TTBT/Scenes/Game.unity`. T1 plays: pieces place and remove, toolbar counts go down and up, and the ghost sits on the cell the click places on (corners and height-3 cells too).
+- **Gate G1 passed.** Every refusal on T1 shows the red hatched ghost and the right sentence:
+  - road on rock (2,3): "Rock or a fixed building. Nothing can go here."
+  - road on river (1,6): "Roads go on land. Use a bridge on the river."
+  - bridge on land (1,2): "Bridges go on the river."
+  - second bridge: "No bridges left."
+- Bug found and fixed (commit `fae8cb0`): pressing Play threw `NullReferenceException` in `MenuView.ShowTitle` (line 80) and `ShowSelect` (line 85). The log also said "The referenced script (Unknown) on this Behaviour is missing!"
+  - Cause: `CameraRig` and `RainFX` were declared inside `PlacementController.cs`. Unity can only serialize a MonoBehaviour in a scene when its class lives in a file with the same name. So the components worked while the scene was built, but reloaded as missing scripts on Play, and `MenuView.Rig` was null.
+  - Fix: moved each class into `CameraRig.cs` and `RainFX.cs`, unchanged, then rebuilt the scene.
+- Setting changed: Enter Play Mode → *Reload Domain and Scene*. The Unity 6 template had domain reload off, which keeps static state (e.g. `GameSession.I`) between Play sessions; the kit's code assumes it is reset.
+- City-world prep (after G1): `BoardView` lays out tiles, the ghost and pipe/cable lines relative to its `Board` root, and `Pick` converts the mouse point into root space first. The root still sits at (0,0), so nothing on screen changes. Later a district can be placed anywhere in the town by moving its root.
+- The flow of one click:
+
+  ```
+  mouse click
+    → PlacementController.Update      (screen → world → BoardView.Pick → cell)
+    → GameSession.PlaceAt(cell)
+        → PlacementValidator.Check    (rules, first failing reason)
+        → CommandHistory.Do           (store before/after, clear redo)
+        → Simulation.Run              (roads, water, power → SimResult)
+        → event Simulated
+            → BoardView.Refresh       (sprites, pipes, wires, building fade)
+            → HudView.Refresh         (demand panel, toolbar counts)
+  ```
+
+  GameSession owns state and draws nothing; BoardView draws and decides nothing; PlacementController reads input and owns no rules.
+- Projection: x = (col − row)·0.5, y = −(col + row)·0.25 + height·0.125. Sorting: `Iso.Order = ((row + col)·32 + row)·20 + layer`, so nearer cells draw later. Picking tests each cell's top diamond at its own height, and the largest row + col wins.
+- Unresolved: nothing.
+- Tomorrow: Day 5 — road network and the golden tests.

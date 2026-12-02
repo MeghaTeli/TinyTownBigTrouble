@@ -75,10 +75,11 @@ namespace TTBT.Game
                     var c = new Cell(r, col); var v = new CellView(); var kind = lv.Kind(c); int h = VisualHeight(c);
                     var t = new GameObject($"Cell {c}").transform; t.SetParent(_root, false);
                     var ground = Iso.CellToWorld(r, col, 0); var top = Iso.CellToWorld(r, col, h);
-                    SR(t, "Shadow", Iso.Order(r, col, 0) - 100000, "Terrain/shadow").transform.position = ground + new Vector3(0.07f, -0.1f, 0);
+                    // Positions are local to _root (city world: a district can sit anywhere in the town; see Docs/Design/CITY_WORLD.md).
+                    SR(t, "Shadow", Iso.Order(r, col, 0) - 100000, "Terrain/shadow").transform.localPosition = ground + new Vector3(0.07f, -0.1f, 0);
                     string terrain = kind == CellKind.Block ? "Terrain/rock_h1" : kind == CellKind.River ? $"Terrain/river_v{Variant(c)}" : $"Terrain/land_h{Mathf.Min(3, h)}_v{Variant(c)}";
-                    v.Terrain = SR(t, "Terrain", Iso.Order(r, col, Layer.Terrain), terrain); v.Terrain.transform.position = ground;
-                    Transform piece = new GameObject("Top").transform; piece.SetParent(t, false); piece.position = top;
+                    v.Terrain = SR(t, "Terrain", Iso.Order(r, col, Layer.Terrain), terrain); v.Terrain.transform.localPosition = ground;
+                    Transform piece = new GameObject("Top").transform; piece.SetParent(t, false); piece.localPosition = top;
                     v.Tint = SR(piece, "Tint", Iso.Order(r, col, Layer.Tint));
                     v.Road = SR(piece, "Road", Iso.Order(r, col, Layer.Road));
                     for (int d = 0; d < 4; d++) v.Rails[d] = SR(piece, "Rail" + Cell.DirNames[d], Iso.Order(r, col, d < 1 || d == 3 ? Layer.RailBack : Layer.RailFront), $"Pieces/Bridge/bridge_rail_{Cell.DirNames[d]}");
@@ -134,7 +135,8 @@ namespace TTBT.Game
             return "N";
         }
 
-        Vector3 Centre(Cell c, float lift) => Iso.CellToWorld(c.Row, c.Col, VisualHeight(c)) + new Vector3(0, lift, 0);
+        /// <summary>Cell centre in world space (line renderers draw in world space), following wherever _root sits.</summary>
+        Vector3 Centre(Cell c, float lift) => _root.TransformPoint(Iso.CellToWorld(c.Row, c.Col, VisualHeight(c)) + new Vector3(0, lift, 0));
 
         void Refresh()
         {
@@ -229,7 +231,7 @@ namespace TTBT.Game
             if (!_ghost) return;
             if (!cell.HasValue) { _ghost.sprite = null; _ghostPiece.sprite = null; return; }
             var c = cell.Value; var pos = Iso.CellToWorld(c.Row, c.Col, VisualHeight(c));
-            _ghost.transform.position = _ghostPiece.transform.position = pos;
+            _ghost.transform.localPosition = _ghostPiece.transform.localPosition = pos;
             _ghost.sortingOrder = Iso.Order(c.Row, c.Col, Layer.Ghost); _ghostPiece.sortingOrder = Iso.Order(c.Row, c.Col, Layer.GhostPiece);
             _ghost.sprite = A.Sprite(p.Ok ? "Overlays/ghost_valid" : "Overlays/ghost_invalid");
             _ghostPiece.sprite = !p.Ok ? null : tool switch
@@ -247,10 +249,11 @@ namespace TTBT.Game
         /// <summary>TDD §6 picking: test each cell's top diamond at its own height; the nearest-to-camera hit wins.</summary>
         public Cell? Pick(Vector2 world)
         {
-            if (S.Level == null) return null;
+            if (S.Level == null || !_root) return null;
+            Vector2 local = _root.InverseTransformPoint(world);   // cells are laid out local to _root
             Cell? best = null; int bestD = -1;
             foreach (var c in _views.Keys)
-                if (Iso.InsideDiamond(world, Iso.CellToWorld(c.Row, c.Col, VisualHeight(c))) && c.Row + c.Col > bestD) { best = c; bestD = c.Row + c.Col; }
+                if (Iso.InsideDiamond(local, Iso.CellToWorld(c.Row, c.Col, VisualHeight(c))) && c.Row + c.Col > bestD) { best = c; bestD = c.Row + c.Col; }
             return best;
         }
 
