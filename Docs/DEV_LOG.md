@@ -17,3 +17,15 @@ Started: 2026-12-02
 - Note: Unity's first compile happened before the fix landed and showed the CS1061 errors; the next refresh compiled cleanly.
 - Unresolved: nothing.
 - Tomorrow: Day 2 — the rules core: levels, grid and JSON.
+
+## Day 2 — The rules core: levels, grid and JSON
+- Works: TTBT → 4. Validate Levels → "All 33 districts: every baked layout is solved and inside budget."
+- Broke it on purpose: T1 road budget 5 → 2 gave "T1: baked layout fails" and "1 baked layouts failed."; `git restore Assets/_TTBT/Levels/levels.json` brought it back and the validator passed again.
+- Improved the validator message: an over-budget failure printed empty brackets "()" because it only listed unmet demands. It now also names each over-budget piece, e.g. "over budget: 4 road used, 2 allowed".
+- T1 in my own words:
+  - Demand: a road from a cell touching Home (1,1) to a cell touching Market (1,7). Budget: 5 road, 2 ramp, 1 bridge. Shortest layout is 7 pieces, so the tutorial has 1 spare road.
+  - Why the bank at (1,5) matters: rock at (2,3), (2,4) and (3,5) makes (1,4) → (1,5) the only way east, and (1,5) is height 1. Roads join a neighbour one level up only if the lower cell is a ramp. So (1,4) needs a ramp to climb, and (2,5) needs one to come back down.
+  - The shortcut onto a bridge at (1,6) fails: the bridge is height 0 and isn't a ramp. The road must come down at (2,5), bridge at (2,6), and reach Market via (2,7).
+- Learned: a culvert is never stored (`HasCulvert` = road layer and utility layer both set). Remaining budget is always budget − Used(), so undo and reset can't desync the counts. Core uses MiniJson because it has no UnityEngine reference.
+- Unresolved: nothing.
+- Tomorrow: Day 3 — placement rules, upgrades and undo.

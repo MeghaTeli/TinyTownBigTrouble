@@ -199,7 +199,14 @@ namespace TTBT.EditorTools
                 {
                     var g = GridModel.FromDrawing(l, rows); var r = Simulation.Run(g); var used = g.Used();
                     bool within = System.Enum.GetValues(typeof(Piece)).Cast<Piece>().All(p => used[p] <= l.Budget[p]);
-                    if (!r.Solved || !within) { bad++; Debug.LogError($"[TTBT] {l.Id}: baked layout fails ({string.Join(" | ", r.Report.Where(x => !x.Met).Select(x => x.Text))})"); }
+                    if (!r.Solved || !within)
+                    {
+                        bad++;
+                        var why = r.Report.Where(x => !x.Met).Select(x => x.Text)
+                            .Concat(System.Enum.GetValues(typeof(Piece)).Cast<Piece>().Where(p => used[p] > l.Budget[p])
+                                .Select(p => $"over budget: {used[p]} {Budget.ToName(p)} used, {l.Budget[p]} allowed"));
+                        Debug.LogError($"[TTBT] {l.Id}: baked layout fails ({string.Join(" | ", why)})");
+                    }
                 }
             Debug.Log(bad == 0 ? $"[TTBT] All {levels.Count} districts: every baked layout is solved and inside budget." : $"[TTBT] {bad} baked layouts failed.");
         }
