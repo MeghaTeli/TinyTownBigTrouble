@@ -129,4 +129,4 @@ Started: 2026-12-02
   - Isolation: a cable never carries water and a pipe never carries power.
 - M3 "Lift and Haul": one cable must feed both my pump and the fixed pump P, crossing the river on the only bridge. Greedy-trap note: (to add).
 - Unresolved: nothing.
-- Tomorrow: Day 8.
+- Tomorrow: Day 8 — bridges, ramps and culverts on screen (Gate G2).
