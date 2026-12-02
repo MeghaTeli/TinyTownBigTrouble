@@ -143,4 +143,4 @@ Started: 2026-12-02
   - Bridge deck NS / EW / X comes from the same mask; rails go on the sides with no road. Back rails draw before the pipe and front rails after it, so a pipe passes through the bridge.
   - Culverts are never placed, only shown on cells with both a road layer and a utility layer. The toolbar only counts them down, which teaches that sharing a cell costs something.
 - Unresolved: nothing.
-- Tomorrow: Day 9 — Report undo redo reset hints Gate G3.
+- Tomorrow: Day 9 — report, undo/redo, reset and hints (Gate G3).
