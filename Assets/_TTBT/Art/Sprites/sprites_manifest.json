@@ -1,0 +1,1190 @@
+{
+ "Terrain/land_h0_v0": {
+  "w": 256,
+  "h": 320,
+  "pivot": [
+   0.5,
+   0.275
+  ],
+  "family": "terrain"
+ },
+ "Terrain/land_h0_v1": {
+  "w": 256,
+  "h": 320,
+  "pivot": [
+   0.5,
+   0.275
+  ],
+  "family": "terrain"
+ },
+ "Terrain/land_h0_v2": {
+  "w": 256,
+  "h": 320,
+  "pivot": [
+   0.5,
+   0.275
+  ],
+  "family": "terrain"
+ },
+ "Terrain/land_h1_v0": {
+  "w": 256,
+  "h": 320,
+  "pivot": [
+   0.5,
+   0.275
+  ],
+  "family": "terrain"
+ },
+ "Terrain/land_h1_v1": {
+  "w": 256,
+  "h": 320,
+  "pivot": [
+   0.5,
+   0.275
+  ],
+  "family": "terrain"
+ },
+ "Terrain/land_h1_v2": {
+  "w": 256,
+  "h": 320,
+  "pivot": [
+   0.5,
+   0.275
+  ],
+  "family": "terrain"
+ },
+ "Terrain/land_h2_v0": {
+  "w": 256,
+  "h": 320,
+  "pivot": [
+   0.5,
+   0.275
+  ],
+  "family": "terrain"
+ },
+ "Terrain/land_h2_v1": {
+  "w": 256,
+  "h": 320,
+  "pivot": [
+   0.5,
+   0.275
+  ],
+  "family": "terrain"
+ },
+ "Terrain/land_h2_v2": {
+  "w": 256,
+  "h": 320,
+  "pivot": [
+   0.5,
+   0.275
+  ],
+  "family": "terrain"
+ },
+ "Terrain/land_h3_v0": {
+  "w": 256,
+  "h": 320,
+  "pivot": [
+   0.5,
+   0.275
+  ],
+  "family": "terrain"
+ },
+ "Terrain/land_h3_v1": {
+  "w": 256,
+  "h": 320,
+  "pivot": [
+   0.5,
+   0.275
+  ],
+  "family": "terrain"
+ },
+ "Terrain/land_h3_v2": {
+  "w": 256,
+  "h": 320,
+  "pivot": [
+   0.5,
+   0.275
+  ],
+  "family": "terrain"
+ },
+ "Terrain/river_v0": {
+  "w": 256,
+  "h": 320,
+  "pivot": [
+   0.5,
+   0.275
+  ],
+  "family": "terrain"
+ },
+ "Terrain/river_v1": {
+  "w": 256,
+  "h": 320,
+  "pivot": [
+   0.5,
+   0.275
+  ],
+  "family": "terrain"
+ },
+ "Terrain/river_v2": {
+  "w": 256,
+  "h": 320,
+  "pivot": [
+   0.5,
+   0.275
+  ],
+  "family": "terrain"
+ },
+ "Terrain/rock_h1": {
+  "w": 256,
+  "h": 320,
+  "pivot": [
+   0.5,
+   0.275
+  ],
+  "family": "terrain"
+ },
+ "Terrain/rock_h2": {
+  "w": 256,
+  "h": 320,
+  "pivot": [
+   0.5,
+   0.275
+  ],
+  "family": "terrain"
+ },
+ "Terrain/shadow": {
+  "w": 256,
+  "h": 320,
+  "pivot": [
+   0.5,
+   0.275
+  ],
+  "family": "terrain"
+ },
+ "Pieces/Road/road_none": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Road/road_N": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Road/road_E": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Road/road_NE": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Road/road_S": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Road/road_NS": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Road/road_ES": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Road/road_NES": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Road/road_W": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Road/road_NW": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Road/road_EW": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Road/road_NEW": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Road/road_SW": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Road/road_NSW": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Road/road_ESW": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Road/road_NESW": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Ramp/ramp_up_N": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Bridge/bridge_rail_N": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Pipe/pipe_dry_N": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Pipe/pipe_wet_N": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Cable/wire_dead_N": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Cable/wire_live_N": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Overlays/flow_arrow_N": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Ramp/ramp_up_E": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Bridge/bridge_rail_E": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Pipe/pipe_dry_E": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Pipe/pipe_wet_E": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Cable/wire_dead_E": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Cable/wire_live_E": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Overlays/flow_arrow_E": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Ramp/ramp_up_S": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Bridge/bridge_rail_S": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Pipe/pipe_dry_S": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Pipe/pipe_wet_S": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Cable/wire_dead_S": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Cable/wire_live_S": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Overlays/flow_arrow_S": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Ramp/ramp_up_W": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Bridge/bridge_rail_W": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Pipe/pipe_dry_W": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Pipe/pipe_wet_W": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Cable/wire_dead_W": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Cable/wire_live_W": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Overlays/flow_arrow_W": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Bridge/bridge_deck_NS": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Bridge/bridge_deck_EW": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Bridge/bridge_deck_X": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Pipe/pipe_dry_hub": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Pipe/pipe_wet_hub": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Cable/pole_dead": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Cable/pole_live": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Pieces/Culvert/culvert": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Buildings/home_storm": {
+  "w": 256,
+  "h": 448,
+  "pivot": [
+   0.5,
+   0.1428571428571429
+  ],
+  "family": "tall"
+ },
+ "Buildings/home_restored": {
+  "w": 256,
+  "h": 448,
+  "pivot": [
+   0.5,
+   0.1428571428571429
+  ],
+  "family": "tall"
+ },
+ "Buildings/market_storm": {
+  "w": 256,
+  "h": 448,
+  "pivot": [
+   0.5,
+   0.1428571428571429
+  ],
+  "family": "tall"
+ },
+ "Buildings/market_restored": {
+  "w": 256,
+  "h": 448,
+  "pivot": [
+   0.5,
+   0.1428571428571429
+  ],
+  "family": "tall"
+ },
+ "Buildings/clinic_storm": {
+  "w": 256,
+  "h": 448,
+  "pivot": [
+   0.5,
+   0.1428571428571429
+  ],
+  "family": "tall"
+ },
+ "Buildings/clinic_restored": {
+  "w": 256,
+  "h": 448,
+  "pivot": [
+   0.5,
+   0.1428571428571429
+  ],
+  "family": "tall"
+ },
+ "Buildings/mill_storm": {
+  "w": 256,
+  "h": 448,
+  "pivot": [
+   0.5,
+   0.1428571428571429
+  ],
+  "family": "tall"
+ },
+ "Buildings/mill_restored": {
+  "w": 256,
+  "h": 448,
+  "pivot": [
+   0.5,
+   0.1428571428571429
+  ],
+  "family": "tall"
+ },
+ "Buildings/reservoir": {
+  "w": 256,
+  "h": 448,
+  "pivot": [
+   0.5,
+   0.1428571428571429
+  ],
+  "family": "tall"
+ },
+ "Buildings/generator": {
+  "w": 256,
+  "h": 448,
+  "pivot": [
+   0.5,
+   0.1428571428571429
+  ],
+  "family": "tall"
+ },
+ "Pieces/Pump/pump_off": {
+  "w": 256,
+  "h": 448,
+  "pivot": [
+   0.5,
+   0.1428571428571429
+  ],
+  "family": "tall"
+ },
+ "Pieces/Pump/fixedpump_off": {
+  "w": 256,
+  "h": 448,
+  "pivot": [
+   0.5,
+   0.1428571428571429
+  ],
+  "family": "tall"
+ },
+ "Pieces/Pump/pump_on": {
+  "w": 256,
+  "h": 448,
+  "pivot": [
+   0.5,
+   0.1428571428571429
+  ],
+  "family": "tall"
+ },
+ "Pieces/Pump/fixedpump_on": {
+  "w": 256,
+  "h": 448,
+  "pivot": [
+   0.5,
+   0.1428571428571429
+  ],
+  "family": "tall"
+ },
+ "Overlays/ghost_valid": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Overlays/ghost_invalid": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Overlays/hover": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Overlays/net_road": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Overlays/net_water": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Overlays/net_power": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Overlays/net_broken": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Props/crate_wood_0": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Props/crate_wood_1": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Props/crate_wood_2": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Props/crate_wood_3": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Props/crate_wood_4": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Props/crate_wood_5": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "Props/debris_branch": {
+  "w": 256,
+  "h": 192,
+  "pivot": [
+   0.5,
+   0.33333333333333337
+  ],
+  "family": "piece"
+ },
+ "../UI/Icons/piece_road": {
+  "w": 128,
+  "h": 128,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/piece_ramp": {
+  "w": 128,
+  "h": 128,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/piece_bridge": {
+  "w": 128,
+  "h": 128,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/piece_pipe": {
+  "w": 128,
+  "h": 128,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/piece_cable": {
+  "w": 128,
+  "h": 128,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/piece_pump": {
+  "w": 128,
+  "h": 128,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/piece_culvert": {
+  "w": 128,
+  "h": 128,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/btn_undo": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/btn_redo": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/btn_reset": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/btn_hint": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/btn_report": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/btn_menu": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/btn_settings": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/btn_sound": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/btn_overlay_road": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/btn_overlay_water": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/btn_overlay_power": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/btn_overlay_height": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/btn_check": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/btn_cross": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/btn_lock": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/btn_play": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Panels/panel": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui9"
+ },
+ "../UI/Panels/panel_dark": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui9"
+ },
+ "../UI/Panels/button": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui9"
+ },
+ "../UI/Panels/button_hover": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui9"
+ },
+ "../UI/Panels/button_accent": {
+  "w": 96,
+  "h": 96,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui9"
+ },
+ "../UI/Icons/height_0": {
+  "w": 48,
+  "h": 48,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/height_1": {
+  "w": 48,
+  "h": 48,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/height_2": {
+  "w": 48,
+  "h": 48,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/Icons/height_3": {
+  "w": 48,
+  "h": 48,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "ui"
+ },
+ "../UI/FX/rain_streak": {
+  "w": 8,
+  "h": 64,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "fx"
+ },
+ "../UI/FX/vignette": {
+  "w": 960,
+  "h": 540,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "family": "fx"
+ }
+}

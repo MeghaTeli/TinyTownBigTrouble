@@ -1,0 +1,114 @@
+{
+ "SFX/sfx_place": {
+  "seconds": 0.7,
+  "note": "piece placed | ObsydianX Interface SFX Pack 1 (CC0): Confirm_tones/style4/confirm_style_4_001.ogg"
+ },
+ "SFX/sfx_upgrade": {
+  "seconds": 0.79,
+  "note": "road->ramp or pipe->pump upgrade | ObsydianX Interface SFX Pack 1 (CC0): Confirm_tones/style4/confirm_style_4_005.ogg"
+ },
+ "SFX/sfx_remove": {
+  "seconds": 0.62,
+  "note": "piece removed | ObsydianX Interface SFX Pack 1 (CC0): Back_tones/style4/back_style_4_001.ogg"
+ },
+ "SFX/sfx_invalid": {
+  "seconds": 0.62,
+  "note": "placement refused (red ghost) | ObsydianX Interface SFX Pack 1 (CC0): Error_tones/style5/error_style_5_001.ogg"
+ },
+ "SFX/sfx_hover": {
+  "seconds": 0.56,
+  "note": "toolbar hover; keep quiet | ObsydianX Interface SFX Pack 1 (CC0): Cursor_tones/cursor_style_5.ogg"
+ },
+ "SFX/sfx_ui_click": {
+  "seconds": 0.66,
+  "note": "menu buttons | ObsydianX Interface SFX Pack 1 (CC0): Confirm_tones/style5/confirm_style_5_001.ogg"
+ },
+ "SFX/sfx_ui_back": {
+  "seconds": 0.54,
+  "note": "back / close | ObsydianX Interface SFX Pack 1 (CC0): Back_tones/style5/back_style_5_001.ogg"
+ },
+ "SFX/sfx_undo": {
+  "seconds": 0.6,
+  "note": "undo | ObsydianX Interface SFX Pack 1 (CC0): Back_tones/style2/back_style_2_001.ogg"
+ },
+ "SFX/sfx_redo": {
+  "seconds": 0.67,
+  "note": "redo | ObsydianX Interface SFX Pack 1 (CC0): Confirm_tones/style2/confirm_style_2_001.ogg"
+ },
+ "SFX/sfx_demand_met": {
+  "seconds": 1.04,
+  "note": "a demand turns green | ObsydianX Interface SFX Pack 1 (CC0): Confirm_tones/style3/confirm_style_3_001.ogg"
+ },
+ "SFX/sfx_demand_lost": {
+  "seconds": 0.72,
+  "note": "a met demand breaks again | ObsydianX Interface SFX Pack 1 (CC0): Error_tones/style4/error_style_4_001.ogg"
+ },
+ "SFX/sfx_solved": {
+  "seconds": 1.86,
+  "note": "district solved stinger (layer with sfx_town_restored) | ObsydianX Interface SFX Pack 1 (CC0): Confirm_tones/style6/confirm_style_6_001.ogg"
+ },
+ "SFX/sfx_hint": {
+  "seconds": 1.79,
+  "note": "hint step revealed | ObsydianX Interface SFX Pack 1 (CC0): Confirm_tones/style1/confirm_style_1_006.ogg"
+ },
+ "SFX/sfx_reset": {
+  "seconds": 0.9,
+  "note": "reset district | ObsydianX Interface SFX Pack 1 (CC0): Back_tones/style3/back_style_3_001.ogg"
+ },
+ "Ambience/amb_storm_loop": {
+  "seconds": 64.0,
+  "note": "in-house: rain, gusts, rumble; seamless 64 s loop (circular FFT filtering)"
+ },
+ "Ambience/amb_rain_light_loop": {
+  "seconds": 32.0,
+  "note": "in-house: lighter rain for solved districts / menus; 32 s loop"
+ },
+ "Ambience/sfx_thunder_1": {
+  "seconds": 6.0,
+  "note": "in-house thunder one-shot; play every 20-50 s at random, never on a placement"
+ },
+ "Ambience/sfx_thunder_2": {
+  "seconds": 6.0,
+  "note": "in-house thunder one-shot; play every 20-50 s at random, never on a placement"
+ },
+ "Ambience/sfx_thunder_3": {
+  "seconds": 6.0,
+  "note": "in-house thunder one-shot; play every 20-50 s at random, never on a placement"
+ },
+ "Ambience/amb_water_flow_loop": {
+  "seconds": 12.0,
+  "note": "in-house: water moving in pipes; loop 12 s; volume scales with wet cell count"
+ },
+ "Ambience/amb_pump_hum_loop": {
+  "seconds": 4.0,
+  "note": "in-house: powered pump hum, 50 Hz family; 4 s loop (whole cycles)"
+ },
+ "SFX/sfx_power_on": {
+  "seconds": 0.9,
+  "note": "in-house: a cable network goes live"
+ },
+ "SFX/sfx_power_off": {
+  "seconds": 0.9,
+  "note": "in-house: network loses power"
+ },
+ "SFX/sfx_water_arrives": {
+  "seconds": 1.2,
+  "note": "in-house: water reaches a building"
+ },
+ "SFX/sfx_town_restored": {
+  "seconds": 3.2,
+  "note": "in-house: D major arpeggio swell when every demand holds"
+ },
+ "Music/mus_planning_loop": {
+  "seconds": 53.33,
+  "note": "in-house generative loop, 72 BPM, 16 bars; seamless"
+ },
+ "Music/mus_title_loop": {
+  "seconds": 58.18,
+  "note": "in-house generative loop for title/menus; seamless"
+ },
+ "Music/mus_expert_loop": {
+  "seconds": 32.0,
+  "note": "in-house darker loop for expert districts"
+ }
+}

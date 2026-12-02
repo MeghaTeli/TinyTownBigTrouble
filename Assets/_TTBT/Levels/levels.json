@@ -1,0 +1,2191 @@
+[
+ {
+  "id": "T1",
+  "name": "Storm Road",
+  "tier": "tutorial",
+  "rows": [
+   "#########",
+   "#H0001~M#",
+   "#00##0~0#",
+   "#1000#00#",
+   "#########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "M"
+   }
+  ],
+  "budget": {
+   "road": 5,
+   "ramp": 2,
+   "bridge": 1
+  },
+  "solutions": [
+   [
+    "#########",
+    "#H==/=~M#",
+    "#00##/B=#",
+    "#1000#00#",
+    "#########"
+   ]
+  ],
+  "hints": {
+   "rule": "A road beside a cell one level higher needs a ramp on the lower cell.",
+   "clue": "The bank at (1,5) is one level up; a bridge only joins height 0."
+  },
+  "stats": {
+   "shortest": 7,
+   "distinct": 1,
+   "greedy": [
+    1,
+    1
+   ]
+  },
+  "source": "Level Design Document (Nov 8, 2026)"
+ },
+ {
+  "id": "T2",
+  "name": "Downhill Only",
+  "tier": "tutorial",
+  "rows": [
+   "#########",
+   "#R22322C#",
+   "#0#2#2###",
+   "#02222###",
+   "#########"
+  ],
+  "reservoirHeight": 2,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "water",
+    "target": "C"
+   }
+  ],
+  "budget": {
+   "pipe": 10
+  },
+  "solutions": [
+   [
+    "#########",
+    "#Roo3ooC#",
+    "#0#o#o###",
+    "#02ooo###",
+    "#########"
+   ]
+  ],
+  "hints": {
+   "rule": "Water never climbs; each pipe is as low as or lower than the one before.",
+   "clue": "The ridge at (1,4) is height 3. Go round it."
+  },
+  "stats": {
+   "shortest": 9,
+   "distinct": 1,
+   "greedy": [
+    1,
+    1
+   ]
+  },
+  "source": "Level Design Document (Nov 8, 2026)"
+ },
+ {
+  "id": "T3",
+  "name": "Power Up",
+  "tier": "tutorial",
+  "rows": [
+   "#########",
+   "#R001C###",
+   "#0#0#0###",
+   "#0G00####",
+   "#########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "water",
+    "target": "C"
+   }
+  ],
+  "budget": {
+   "pipe": 3,
+   "cable": 3,
+   "pump": 1
+  },
+  "solutions": [
+   [
+    "#########",
+    "#RoUoC###",
+    "#0#+#0###",
+    "#0G+0####",
+    "#########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level.",
+   "clue": "The step from (1,3) to (1,4) goes up one level."
+  },
+  "stats": {
+   "shortest": 5,
+   "distinct": 1,
+   "greedy": [
+    1,
+    1
+   ]
+  },
+  "source": "Level Design Document (Nov 8, 2026)"
+ },
+ {
+  "id": "M1",
+  "name": "Shared Corridor",
+  "tier": "mastery",
+  "rows": [
+   "########",
+   "#C~0002#",
+   "#2~#1H0#",
+   "#R~0100#",
+   "#2~0##1#",
+   "#0~1110#",
+   "########"
+  ],
+  "reservoirHeight": 1,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "C"
+   },
+   {
+    "type": "water",
+    "target": "C"
+   }
+  ],
+  "budget": {
+   "road": 1,
+   "ramp": 2,
+   "bridge": 3,
+   "pipe": 3,
+   "culvert": 3
+  },
+  "solutions": [
+   [
+    "########",
+    "#C%0002#",
+    "#2%#1H0#",
+    "#R%/=/0#",
+    "#2~0##1#",
+    "#0~1110#",
+    "########"
+   ]
+  ],
+  "hints": {
+   "rule": "A pipe cannot start on a cell higher than the reservoir.",
+   "clue": "The pipe must start on the river, and the road needs the same cells."
+  },
+  "stats": {
+   "shortest": 12,
+   "distinct": 1,
+   "greedy": [
+    2,
+    2
+   ]
+  },
+  "source": "Level Design Document (Nov 8, 2026)"
+ },
+ {
+  "id": "M2",
+  "name": "Cut the Line",
+  "tier": "mastery",
+  "rows": [
+   "########",
+   "#M~2020#",
+   "#G~01#2#",
+   "##~2120#",
+   "#0~H#0C#",
+   "#2~#100#",
+   "########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "M"
+   },
+   {
+    "type": "power",
+    "target": "C"
+   }
+  ],
+  "budget": {
+   "road": 2,
+   "ramp": 2,
+   "bridge": 2,
+   "cable": 8,
+   "culvert": 2
+  },
+  "solutions": [
+   [
+    "########",
+    "#M&++++#",
+    "#G&/=#+#",
+    "##~=/2+#",
+    "#0~H#0C#",
+    "#2~#100#",
+    "########"
+   ],
+   [
+    "########",
+    "#MB++++#",
+    "#G&!=#+#",
+    "##~=/2+#",
+    "#0~H#0C#",
+    "#2~#100#",
+    "########"
+   ]
+  ],
+  "hints": {
+   "rule": "A road and a cable can share a bridge if a culvert is spent.",
+   "clue": "Both networks must cross the same two river cells."
+  },
+  "stats": {
+   "shortest": 16,
+   "distinct": 2,
+   "greedy": [
+    2,
+    6
+   ]
+  },
+  "source": "Level Design Document (Nov 8, 2026)"
+ },
+ {
+  "id": "M3",
+  "name": "Lift and Haul",
+  "tier": "mastery",
+  "rows": [
+   "########",
+   "##21~0##",
+   "#00P~02#",
+   "#100~1G#",
+   "#01R~###",
+   "#HC2~21#",
+   "########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "C"
+   },
+   {
+    "type": "water",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "P"
+   }
+  ],
+  "budget": {
+   "road": 1,
+   "ramp": 1,
+   "bridge": 1,
+   "pipe": 2,
+   "cable": 7,
+   "pump": 1,
+   "culvert": 2
+  },
+  "solutions": [
+   [
+    "########",
+    "##++&+##",
+    "#0+P~++#",
+    "#1Uo~1G#",
+    "#/%R~###",
+    "#HC2~21#",
+    "########"
+   ],
+   [
+    "########",
+    "##++&+##",
+    "#0+P~+2#",
+    "#1Uo~+G#",
+    "#/%R~###",
+    "#HC2~21#",
+    "########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level; the fixed pump also needs power.",
+   "clue": "One cable feeds both pumps and crosses the river once."
+  },
+  "stats": {
+   "shortest": 15,
+   "distinct": 2,
+   "greedy": [
+    6,
+    15
+   ]
+  },
+  "source": "Level Design Document (Nov 8, 2026)"
+ },
+ {
+  "id": "M4",
+  "name": "Low Water Lane",
+  "tier": "mastery",
+  "rows": [
+   "#########",
+   "#1G1~10R#",
+   "#121~212#",
+   "#0#1~M12#",
+   "#000~112#",
+   "##00~00C#",
+   "#########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "water",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "M"
+   }
+  ],
+  "budget": {
+   "bridge": 1,
+   "pipe": 3,
+   "cable": 4,
+   "pump": 2,
+   "culvert": 1
+  },
+  "solutions": [
+   [
+    "#########",
+    "#1G+&+UR#",
+    "#121~+Uo#",
+    "#0#1~M1o#",
+    "#000~11o#",
+    "##00~00C#",
+    "#########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level, and every pump must touch a live cable.",
+   "clue": "There is 1 bridge for every network that has to cross the river; 1 culvert means exactly 1 cell must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 11,
+   "distinct": 1,
+   "greedy": [
+    2,
+    18
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (tight budget, <=2 minimal layouts, no alternative layouts inside budget)"
+ },
+ {
+  "id": "M5",
+  "name": "Ferry Street",
+  "tier": "mastery",
+  "rows": [
+   "#########",
+   "#00H0~R0#",
+   "#0000~10#",
+   "#0000~1##",
+   "#0L1M~1##",
+   "#0110~00#",
+   "#########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "M"
+   },
+   {
+    "type": "water",
+    "target": "L"
+   }
+  ],
+  "budget": {
+   "road": 3,
+   "bridge": 1,
+   "pipe": 6,
+   "culvert": 2
+  },
+  "solutions": [
+   [
+    "#########",
+    "#00Ho%R0#",
+    "#0o%o~10#",
+    "#0o==~1##",
+    "#0L1M~1##",
+    "#0110~00#",
+    "#########"
+   ]
+  ],
+  "hints": {
+   "rule": "A pipe or cable can share a road or bridge cell; each shared cell spends one culvert.",
+   "clue": "There is 1 bridge for every network that has to cross the river; 2 culverts means exactly 2 cells must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 12,
+   "distinct": 1,
+   "greedy": [
+    2,
+    6
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (tight budget, <=2 minimal layouts, no alternative layouts inside budget)"
+ },
+ {
+  "id": "M6",
+  "name": "Two Banks",
+  "tier": "mastery",
+  "rows": [
+   "#########",
+   "#0#001###",
+   "#~~~~~~~#",
+   "##0M0000#",
+   "#0000R00#",
+   "#0G0H1C0#",
+   "#########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "M"
+   },
+   {
+    "type": "power",
+    "target": "C"
+   },
+   {
+    "type": "water",
+    "target": "C"
+   }
+  ],
+  "budget": {
+   "road": 2,
+   "pipe": 1,
+   "cable": 9,
+   "culvert": 1
+  },
+  "solutions": [
+   [
+    "#########",
+    "#0#001###",
+    "#~~~~~~~#",
+    "##0M++++#",
+    "#0+&+Ro+#",
+    "#0G=H1C+#",
+    "#########"
+   ]
+  ],
+  "hints": {
+   "rule": "A pipe or cable can share a road or bridge cell; each shared cell spends one culvert.",
+   "clue": "1 culvert means exactly 1 cell must carry two networks."
+  },
+  "stats": {
+   "shortest": 13,
+   "distinct": 1,
+   "greedy": [
+    3,
+    15
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (tight budget, <=2 minimal layouts, no alternative layouts inside budget)"
+ },
+ {
+  "id": "M7",
+  "name": "The Narrows",
+  "tier": "mastery",
+  "rows": [
+   "########",
+   "#000~00#",
+   "#0#M~R0#",
+   "#000~11#",
+   "#G00~11#",
+   "##00~#C#",
+   "#111~00#",
+   "########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "water",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "M"
+   }
+  ],
+  "budget": {
+   "bridge": 1,
+   "pipe": 2,
+   "cable": 8,
+   "pump": 1,
+   "culvert": 1
+  },
+  "solutions": [
+   [
+    "########",
+    "#+++&++#",
+    "#+#M~RU#",
+    "#+00~1o#",
+    "#G00~1o#",
+    "##00~#C#",
+    "#111~00#",
+    "########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level, and every pump must touch a live cable.",
+   "clue": "There is 1 bridge for every network that has to cross the river; 1 culvert means exactly 1 cell must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 13,
+   "distinct": 1,
+   "greedy": [
+    1,
+    4
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (tight budget, <=2 minimal layouts, no alternative layouts inside budget)"
+ },
+ {
+  "id": "M8",
+  "name": "Pump House Row",
+  "tier": "mastery",
+  "rows": [
+   "########",
+   "#0L#~10#",
+   "#011~10#",
+   "#000~0##",
+   "#001~#2#",
+   "#M0R~H1#",
+   "########"
+  ],
+  "reservoirHeight": 1,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "M"
+   },
+   {
+    "type": "water",
+    "target": "L"
+   }
+  ],
+  "budget": {
+   "road": 2,
+   "ramp": 2,
+   "bridge": 3,
+   "pipe": 6,
+   "culvert": 1
+  },
+  "solutions": [
+   [
+    "########",
+    "#oL#~10#",
+    "#o11~10#",
+    "#oo/B0##",
+    "#=$=B#2#",
+    "#MoRBH1#",
+    "########"
+   ]
+  ],
+  "hints": {
+   "rule": "A pipe or cable can share a road or bridge cell; each shared cell spends one culvert.",
+   "clue": "There are 3 bridges for every network that has to cross the river; 1 culvert means exactly 1 cell must carry two networks."
+  },
+  "stats": {
+   "shortest": 14,
+   "distinct": 1,
+   "greedy": [
+    2,
+    7
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (tight budget, <=2 minimal layouts, no alternative layouts inside budget)"
+ },
+ {
+  "id": "M9",
+  "name": "Back Channel",
+  "tier": "mastery",
+  "rows": [
+   "########",
+   "#G~#000#",
+   "#1~0001#",
+   "#1~000C#",
+   "##~0012#",
+   "#H~0#11#",
+   "#1~000##",
+   "########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "C"
+   },
+   {
+    "type": "power",
+    "target": "C"
+   }
+  ],
+  "budget": {
+   "road": 3,
+   "bridge": 4,
+   "cable": 6,
+   "culvert": 1
+  },
+  "solutions": [
+   [
+    "########",
+    "#G~#000#",
+    "#+&++++#",
+    "#1B===C#",
+    "##B0012#",
+    "#HB0#11#",
+    "#1~000##",
+    "########"
+   ]
+  ],
+  "hints": {
+   "rule": "A pipe or cable can share a road or bridge cell; each shared cell spends one culvert.",
+   "clue": "There are 4 bridges for every network that has to cross the river; 1 culvert means exactly 1 cell must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 14,
+   "distinct": 1,
+   "greedy": [
+    2,
+    6
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (tight budget, <=2 minimal layouts, no alternative layouts inside budget)"
+ },
+ {
+  "id": "E1",
+  "name": "Clinic Must Open",
+  "tier": "expert",
+  "rows": [
+   "########",
+   "#0C0~0R#",
+   "#010~2##",
+   "#11#~G1#",
+   "#122~00#",
+   "#010~2H#",
+   "########"
+  ],
+  "reservoirHeight": 2,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "C"
+   },
+   {
+    "type": "water",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "C"
+   }
+  ],
+  "budget": {
+   "road": 6,
+   "ramp": 3,
+   "bridge": 3,
+   "pipe": 3,
+   "cable": 6,
+   "culvert": 3
+  },
+  "solutions": [
+   [
+    "########",
+    "#=Co%oR#",
+    "#/+0~2##",
+    "#=+#~G1#",
+    "#=++&&=#",
+    "#/=/B2H#",
+    "########"
+   ]
+  ],
+  "hints": {
+   "rule": "A pipe, a road and a cable each need a crossing or must share one.",
+   "clue": "The pipe takes the north bridge; the road and cable share the south."
+  },
+  "stats": {
+   "shortest": 24,
+   "distinct": 1,
+   "greedy": [
+    0,
+    12
+   ]
+  },
+  "source": "Level Design Document (Nov 8, 2026)"
+ },
+ {
+  "id": "E2",
+  "name": "Hill and Mill",
+  "tier": "expert",
+  "rows": [
+   "########",
+   "#0012L2#",
+   "#002G22#",
+   "#~~~~~~#",
+   "#M1R021#",
+   "##000H1#",
+   "########"
+  ],
+  "reservoirHeight": 1,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "M"
+   },
+   {
+    "type": "water",
+    "target": "L"
+   },
+   {
+    "type": "power",
+    "target": "L"
+   }
+  ],
+  "budget": {
+   "road": 3,
+   "ramp": 1,
+   "bridge": 2,
+   "pipe": 6,
+   "cable": 3,
+   "pump": 2,
+   "culvert": 3
+  },
+  "solutions": [
+   [
+    "########",
+    "#oUUoL2#",
+    "#o++G+2#",
+    "#%%~~~~#",
+    "#M%R021#",
+    "##/==H1#",
+    "########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level; pumps can follow each other.",
+   "clue": "The mill is two levels above where the water crosses."
+  },
+  "stats": {
+   "shortest": 20,
+   "distinct": 1,
+   "greedy": [
+    0,
+    9
+   ]
+  },
+  "source": "Level Design Document (Nov 8, 2026)"
+ },
+ {
+  "id": "E3",
+  "name": "Three Services, One Bottleneck",
+  "tier": "expert",
+  "rows": [
+   "########",
+   "#102~01#",
+   "#01C~G2#",
+   "#020~0M#",
+   "#201~10#",
+   "#0PR~H##",
+   "########"
+  ],
+  "reservoirHeight": 2,
+  "fixedPumpHeight": 1,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "M"
+   },
+   {
+    "type": "water",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "P"
+   }
+  ],
+  "budget": {
+   "road": 1,
+   "ramp": 1,
+   "bridge": 1,
+   "pipe": 2,
+   "cable": 7,
+   "culvert": 1
+  },
+  "solutions": [
+   [
+    "########",
+    "#1++&+1#",
+    "#0+C~G2#",
+    "#0+o~/M#",
+    "#2+o~=0#",
+    "#0PR~H##",
+    "########"
+   ],
+   [
+    "########",
+    "#1++&+1#",
+    "#0+C~G2#",
+    "#0+o~0M#",
+    "#2+o~=/#",
+    "#0PR~H##",
+    "########"
+   ]
+  ],
+  "hints": {
+   "rule": "One bridge, one culvert.",
+   "clue": "Power must reach the clinic and the fixed pump, so it takes the crossing."
+  },
+  "stats": {
+   "shortest": 13,
+   "distinct": 2,
+   "greedy": [
+    10,
+    52
+   ]
+  },
+  "source": "Level Design Document (Nov 8, 2026)"
+ },
+ {
+  "id": "E4",
+  "name": "Single Crossing",
+  "tier": "expert",
+  "rows": [
+   "########",
+   "#00#0~0#",
+   "#1#11~0#",
+   "##1C1~G#",
+   "#H111~##",
+   "#000M~0#",
+   "#00R0~1#",
+   "########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "M"
+   },
+   {
+    "type": "road",
+    "a": "H",
+    "b": "C"
+   },
+   {
+    "type": "water",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "C"
+   }
+  ],
+  "budget": {
+   "road": 3,
+   "bridge": 1,
+   "pipe": 3,
+   "cable": 5,
+   "pump": 1,
+   "culvert": 4
+  },
+  "solutions": [
+   [
+    "########",
+    "#00#0~0#",
+    "#1#11~0#",
+    "##oC+&G#",
+    "#H%&&~##",
+    "#0U+M~0#",
+    "#0oR0~1#",
+    "########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level, and every pump must touch a live cable.",
+   "clue": "There is 1 bridge for every network that has to cross the river; 4 culverts means exactly 4 cells must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 17,
+   "distinct": 1,
+   "greedy": [
+    0,
+    40
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (tight budget, <=2 minimal layouts, no alternative layouts inside budget)"
+ },
+ {
+  "id": "E5",
+  "name": "Uphill Clinic",
+  "tier": "expert",
+  "rows": [
+   "#########",
+   "#1##10M0#",
+   "#G221011#",
+   "#22C1R11#",
+   "#H11L111#",
+   "#~~~~~~~#",
+   "#0111100#",
+   "#########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "M"
+   },
+   {
+    "type": "water",
+    "target": "L"
+   },
+   {
+    "type": "power",
+    "target": "C"
+   }
+  ],
+  "budget": {
+   "road": 5,
+   "ramp": 2,
+   "pipe": 4,
+   "cable": 3,
+   "pump": 1,
+   "culvert": 3
+  },
+  "solutions": [
+   [
+    "#########",
+    "#1##=/M0#",
+    "#G&&!Uo1#",
+    "#==C1Ro1#",
+    "#H11Loo1#",
+    "#~~~~~~~#",
+    "#0111100#",
+    "#########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level, and every pump must touch a live cable.",
+   "clue": "3 culverts means exactly 3 cells must carry two networks."
+  },
+  "stats": {
+   "shortest": 18,
+   "distinct": 1,
+   "greedy": [
+    0,
+    26
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (tight budget, <=2 minimal layouts, no alternative layouts inside budget)"
+ },
+ {
+  "id": "E6",
+  "name": "Last Light",
+  "tier": "expert",
+  "rows": [
+   "########",
+   "#11L#~0#",
+   "#C111~##",
+   "#01G0~0#",
+   "#0110~H#",
+   "#0111~1#",
+   "#000R~M#",
+   "########"
+  ],
+  "reservoirHeight": 1,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "M"
+   },
+   {
+    "type": "water",
+    "target": "L"
+   },
+   {
+    "type": "power",
+    "target": "C"
+   }
+  ],
+  "budget": {
+   "road": 1,
+   "bridge": 3,
+   "pipe": 6,
+   "cable": 4,
+   "pump": 1,
+   "culvert": 3
+  },
+  "solutions": [
+   [
+    "########",
+    "#11L#~0#",
+    "#C+oo~##",
+    "#0+GU%0#",
+    "#01++%H#",
+    "#011o%=#",
+    "#000R~M#",
+    "########"
+   ],
+   [
+    "########",
+    "#11L#~0#",
+    "#C1oo~##",
+    "#++GU%0#",
+    "#01++%H#",
+    "#011o%=#",
+    "#000R~M#",
+    "########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level, and every pump must touch a live cable.",
+   "clue": "There are 3 bridges for every network that has to cross the river; 3 culverts means exactly 3 cells must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 18,
+   "distinct": 2,
+   "greedy": [
+    0,
+    12
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (tight budget, <=2 minimal layouts, no alternative layouts inside budget)"
+ },
+ {
+  "id": "E7",
+  "name": "Grid Lock",
+  "tier": "expert",
+  "rows": [
+   "#########",
+   "#000#001#",
+   "##H00G0C#",
+   "#~~~~~~~#",
+   "#00#1M11#",
+   "#0011111#",
+   "#0#000R0#",
+   "#########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "M"
+   },
+   {
+    "type": "water",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "C"
+   }
+  ],
+  "budget": {
+   "road": 1,
+   "bridge": 4,
+   "pipe": 5,
+   "cable": 6,
+   "pump": 1,
+   "culvert": 2
+  },
+  "solutions": [
+   [
+    "#########",
+    "#000#001#",
+    "##H=+G+C#",
+    "#~~B&B~%#",
+    "#00#+Moo#",
+    "#001+oo1#",
+    "#0#0+UR0#",
+    "#########"
+   ],
+   [
+    "#########",
+    "#000#001#",
+    "##H=+G+C#",
+    "#~~B&B~%#",
+    "#00#+M1o#",
+    "#001+ooo#",
+    "#0#0+UR0#",
+    "#########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level, and every pump must touch a live cable.",
+   "clue": "There are 4 bridges for every network that has to cross the river; 2 culverts means exactly 2 cells must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 19,
+   "distinct": 2,
+   "greedy": [
+    0,
+    9
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (tight budget, <=2 minimal layouts, no alternative layouts inside budget)"
+ },
+ {
+  "id": "E8",
+  "name": "High and Dry",
+  "tier": "expert",
+  "rows": [
+   "########",
+   "#R01#~1#",
+   "#0C1#~L#",
+   "#0000~0#",
+   "#0H0#~0#",
+   "#00G0~##",
+   "#0000~1#",
+   "########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "C"
+   },
+   {
+    "type": "water",
+    "target": "L"
+   },
+   {
+    "type": "power",
+    "target": "L"
+   }
+  ],
+  "budget": {
+   "road": 1,
+   "bridge": 4,
+   "pipe": 7,
+   "cable": 5,
+   "culvert": 5
+  },
+  "solutions": [
+   [
+    "########",
+    "#R01#~1#",
+    "#oC1#%L#",
+    "#o%oo%+#",
+    "#0H0#&+#",
+    "#00G+&##",
+    "#0000~1#",
+    "########"
+   ]
+  ],
+  "hints": {
+   "rule": "A pipe or cable can share a road or bridge cell; each shared cell spends one culvert.",
+   "clue": "There are 4 bridges for every network that has to cross the river; 5 culverts means exactly 5 cells must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 22,
+   "distinct": 1,
+   "greedy": [
+    0,
+    6
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (tight budget, <=2 minimal layouts, no alternative layouts inside budget)"
+ },
+ {
+  "id": "E9",
+  "name": "Night Shift",
+  "tier": "expert",
+  "rows": [
+   "#########",
+   "#00001~1#",
+   "#0M001~##",
+   "#R1111~0#",
+   "#011H2~1#",
+   "#0112C~1#",
+   "#0#00#~G#",
+   "#########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "M"
+   },
+   {
+    "type": "water",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "C"
+   }
+  ],
+  "budget": {
+   "road": 2,
+   "ramp": 1,
+   "bridge": 3,
+   "pipe": 7,
+   "cable": 7,
+   "pump": 2,
+   "culvert": 3
+  },
+  "solutions": [
+   [
+    "#########",
+    "#oooo1~1#",
+    "#oM/U+&##",
+    "#R1=oU&+#",
+    "#01=Ho~+#",
+    "#0112C&+#",
+    "#0#00#~G#",
+    "#########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level, and every pump must touch a live cable.",
+   "clue": "There are 3 bridges for every network that has to cross the river; 3 culverts means exactly 3 cells must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 25,
+   "distinct": 1,
+   "greedy": [
+    0,
+    33
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (tight budget, <=2 minimal layouts, no alternative layouts inside budget)"
+ },
+ {
+  "id": "E10",
+  "name": "The Long Way",
+  "tier": "expert",
+  "rows": [
+   "#########",
+   "#0H~0011#",
+   "##0~0011#",
+   "#0R~G#L1#",
+   "#0#~~000#",
+   "#00M~000#",
+   "#C11~#00#",
+   "#########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "M"
+   },
+   {
+    "type": "water",
+    "target": "L"
+   },
+   {
+    "type": "power",
+    "target": "C"
+   }
+  ],
+  "budget": {
+   "bridge": 7,
+   "pipe": 6,
+   "cable": 6,
+   "pump": 1,
+   "culvert": 5
+  },
+  "solutions": [
+   [
+    "#########",
+    "#0H%oo11#",
+    "##o%+Uo1#",
+    "#0RBG#L1#",
+    "#0#B&000#",
+    "#00M&000#",
+    "#C++&#00#",
+    "#########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level, and every pump must touch a live cable.",
+   "clue": "There are 7 bridges for every network that has to cross the river; 5 culverts means exactly 5 cells must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 25,
+   "distinct": 1,
+   "greedy": [
+    0,
+    6
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (tight budget, <=2 minimal layouts, no alternative layouts inside budget)"
+ },
+ {
+  "id": "E11",
+  "name": "Everything at Once",
+  "tier": "expert",
+  "rows": [
+   "########",
+   "#0#0~00#",
+   "#0C0~L0#",
+   "#G00~~0#",
+   "#000M~0#",
+   "#0H00~##",
+   "#22R#~0#",
+   "########"
+  ],
+  "reservoirHeight": 1,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "M"
+   },
+   {
+    "type": "water",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "L"
+   }
+  ],
+  "budget": {
+   "road": 2,
+   "bridge": 5,
+   "pipe": 12,
+   "cable": 4,
+   "culvert": 5
+  },
+  "solutions": [
+   [
+    "########",
+    "#0#o%oo#",
+    "#0Co&Lo#",
+    "#G++&~o#",
+    "#0==M%o#",
+    "#0Hoo%##",
+    "#22R#~0#",
+    "########"
+   ],
+   [
+    "########",
+    "#0#o%oo#",
+    "#0Co~Lo#",
+    "#G++&&o#",
+    "#0==M%o#",
+    "#0Hoo%##",
+    "#22R#~0#",
+    "########"
+   ]
+  ],
+  "hints": {
+   "rule": "A pipe or cable can share a road or bridge cell; each shared cell spends one culvert.",
+   "clue": "There are 5 bridges for every network that has to cross the river; 5 culverts means exactly 5 cells must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 28,
+   "distinct": 2,
+   "greedy": [
+    0,
+    23
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (tight budget, <=2 minimal layouts, no alternative layouts inside budget)"
+ },
+ {
+  "id": "B1",
+  "name": "Dead Grid",
+  "tier": "blackout",
+  "rows": [
+   "##########",
+   "#00M~110##",
+   "##01~#1#0#",
+   "####~0011#",
+   "#0G0~H01C#",
+   "##00~00#1#",
+   "#000~0R00#",
+   "##########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "M"
+   },
+   {
+    "type": "road",
+    "a": "H",
+    "b": "C"
+   },
+   {
+    "type": "water",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "M"
+   }
+  ],
+  "budget": {
+   "road": 1,
+   "ramp": 1,
+   "bridge": 4,
+   "pipe": 4,
+   "cable": 6,
+   "pump": 1,
+   "culvert": 4
+  },
+  "solutions": [
+   [
+    "##########",
+    "#00MB110##",
+    "##0+&#1#0#",
+    "####&+Uoo#",
+    "#0G+&H$=C#",
+    "##00~0o#1#",
+    "#000~0R00#",
+    "##########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level, and every pump must touch a live cable.",
+   "clue": "There are 4 bridges for every network that has to cross the river; 4 culverts means exactly 4 cells must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 21,
+   "distinct": 1,
+   "greedy": [
+    0,
+    45
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (Blackout: exactly one minimal layout, greedy fails every demand order, pump and 3+ culverts, tight budget, no alternative layouts inside budget)"
+ },
+ {
+  "id": "B2",
+  "name": "Pressure Drop",
+  "tier": "blackout",
+  "rows": [
+   "#########",
+   "#11##~0##",
+   "##1H0~~L#",
+   "#2#210~0#",
+   "#11#10~0#",
+   "#C111M~##",
+   "#11100~0#",
+   "#111R0~G#",
+   "#########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "L"
+   },
+   {
+    "type": "water",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "M"
+   }
+  ],
+  "budget": {
+   "road": 1,
+   "bridge": 5,
+   "pipe": 3,
+   "cable": 9,
+   "pump": 1,
+   "culvert": 3
+  },
+  "solutions": [
+   [
+    "#########",
+    "#11##~0##",
+    "##1H=BBL#",
+    "#2#210~0#",
+    "#11#++&0#",
+    "#C+++M&##",
+    "#oooU0&+#",
+    "#111R0~G#",
+    "#########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level, and every pump must touch a live cable.",
+   "clue": "There are 5 bridges for every network that has to cross the river; 3 culverts means exactly 3 cells must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 22,
+   "distinct": 1,
+   "greedy": [
+    0,
+    192
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (Blackout: exactly one minimal layout, greedy fails every demand order, pump and 3+ culverts, tight budget, no alternative layouts inside budget)"
+ },
+ {
+  "id": "B3",
+  "name": "Cold Start",
+  "tier": "blackout",
+  "rows": [
+   "##########",
+   "##~0R001##",
+   "##~1#0#C1#",
+   "##~110011#",
+   "#0~L##000#",
+   "#G~00000M#",
+   "#0~000H###",
+   "##########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "C"
+   },
+   {
+    "type": "road",
+    "a": "M",
+    "b": "L"
+   },
+   {
+    "type": "water",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "L"
+   }
+  ],
+  "budget": {
+   "road": 6,
+   "ramp": 1,
+   "bridge": 1,
+   "pipe": 4,
+   "cable": 6,
+   "pump": 1,
+   "culvert": 6
+  },
+  "solutions": [
+   [
+    "##########",
+    "##~0Ro01##",
+    "##~1#o#C1#",
+    "##~11oU%1#",
+    "#0~L##+/0#",
+    "#G&&&&&=M#",
+    "#0~000H###",
+    "##########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level, and every pump must touch a live cable.",
+   "clue": "There is 1 bridge for every network that has to cross the river; 6 culverts means exactly 6 cells must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 25,
+   "distinct": 1,
+   "greedy": [
+    0,
+    56
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (Blackout: exactly one minimal layout, greedy fails every demand order, pump and 3+ culverts, tight budget, no alternative layouts inside budget)"
+ },
+ {
+  "id": "B4",
+  "name": "No Second Chance",
+  "tier": "blackout",
+  "rows": [
+   "#########",
+   "#001#~10#",
+   "#M#1L~1##",
+   "#0000~~0#",
+   "#0#H##~##",
+   "#00000~0#",
+   "#G1211~R#",
+   "#11C11~0#",
+   "#########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "C"
+   },
+   {
+    "type": "road",
+    "a": "M",
+    "b": "L"
+   },
+   {
+    "type": "water",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "L"
+   }
+  ],
+  "budget": {
+   "road": 6,
+   "ramp": 2,
+   "bridge": 1,
+   "pipe": 7,
+   "cable": 6,
+   "pump": 1,
+   "culvert": 3
+  },
+  "solutions": [
+   [
+    "#########",
+    "#=/=#~10#",
+    "#M#=L~1##",
+    "#++++~~0#",
+    "#+#H##~##",
+    "#+U%$o%o#",
+    "#Go2=1~R#",
+    "#1oC=1~0#",
+    "#########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level, and every pump must touch a live cable.",
+   "clue": "There is 1 bridge for every network that has to cross the river; 3 culverts means exactly 3 cells must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 26,
+   "distinct": 1,
+   "greedy": [
+    0,
+    353
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (Blackout: exactly one minimal layout, greedy fails every demand order, pump and 3+ culverts, tight budget, no alternative layouts inside budget)"
+ },
+ {
+  "id": "B5",
+  "name": "Black Water",
+  "tier": "blackout",
+  "rows": [
+   "##########",
+   "#0000~0#0#",
+   "###00~00R#",
+   "##C11~#0##",
+   "#221#~100#",
+   "#11G1~M00#",
+   "#H000~#00#",
+   "##########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "M"
+   },
+   {
+    "type": "road",
+    "a": "H",
+    "b": "C"
+   },
+   {
+    "type": "water",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "M"
+   }
+  ],
+  "budget": {
+   "road": 3,
+   "ramp": 2,
+   "bridge": 5,
+   "pipe": 7,
+   "cable": 6,
+   "pump": 1,
+   "culvert": 4
+  },
+  "solutions": [
+   [
+    "##########",
+    "#00oo%o#0#",
+    "###U+~ooR#",
+    "##Co+&#0##",
+    "#2=1#&100#",
+    "#1/G+&M00#",
+    "#H/==B#00#",
+    "##########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level, and every pump must touch a live cable.",
+   "clue": "There are 5 bridges for every network that has to cross the river; 4 culverts means exactly 4 cells must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 28,
+   "distinct": 1,
+   "greedy": [
+    0,
+    72
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (Blackout: exactly one minimal layout, greedy fails every demand order, pump and 3+ culverts, tight budget, no alternative layouts inside budget)"
+ },
+ {
+  "id": "B6",
+  "name": "The Only Way",
+  "tier": "blackout",
+  "rows": [
+   "#########",
+   "#0#~0111#",
+   "#0L~0#C##",
+   "##0~0111#",
+   "#R0~0000#",
+   "#0#~H#11#",
+   "#0M~001##",
+   "#0#~00G1#",
+   "#########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "L"
+   },
+   {
+    "type": "water",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "M"
+   }
+  ],
+  "budget": {
+   "road": 1,
+   "bridge": 5,
+   "pipe": 7,
+   "cable": 10,
+   "pump": 1,
+   "culvert": 4
+  },
+  "solutions": [
+   [
+    "#########",
+    "#0#%Uoo1#",
+    "#0L%+#C##",
+    "##o%+++1#",
+    "#RoB=0+0#",
+    "#0#~H#+1#",
+    "#0M&+++##",
+    "#0#~00G1#",
+    "#########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level, and every pump must touch a live cable.",
+   "clue": "There are 5 bridges for every network that has to cross the river; 4 culverts means exactly 4 cells must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 28,
+   "distinct": 1,
+   "greedy": [
+    0,
+    196
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (Blackout: exactly one minimal layout, greedy fails every demand order, pump and 3+ culverts, tight budget, no alternative layouts inside budget)"
+ },
+ {
+  "id": "B7",
+  "name": "Last Breaker",
+  "tier": "blackout",
+  "rows": [
+   "#########",
+   "##01L~###",
+   "##011~1G#",
+   "#1#C1~10#",
+   "###10~10#",
+   "##11#~0##",
+   "#00R0~H0#",
+   "#M000~00#",
+   "#########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "C"
+   },
+   {
+    "type": "road",
+    "a": "M",
+    "b": "L"
+   },
+   {
+    "type": "water",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "L"
+   }
+  ],
+  "budget": {
+   "road": 6,
+   "ramp": 1,
+   "bridge": 7,
+   "pipe": 5,
+   "cable": 4,
+   "pump": 1,
+   "culvert": 5
+  },
+  "solutions": [
+   [
+    "#########",
+    "##01LB###",
+    "##01+&+G#",
+    "#1#C+B10#",
+    "###%U%10#",
+    "##==#%0##",
+    "#0/Ro%H0#",
+    "#M===B00#",
+    "#########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level, and every pump must touch a live cable.",
+   "clue": "There are 7 bridges for every network that has to cross the river; 5 culverts means exactly 5 cells must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 29,
+   "distinct": 1,
+   "greedy": [
+    0,
+    94
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (Blackout: exactly one minimal layout, greedy fails every demand order, pump and 3+ culverts, tight budget, no alternative layouts inside budget)"
+ },
+ {
+  "id": "B8",
+  "name": "Lights Out",
+  "tier": "blackout",
+  "rows": [
+   "#########",
+   "#0#11~G0#",
+   "#0#L1~###",
+   "##111~#0#",
+   "#000H~01#",
+   "#0C00~M##",
+   "#0000~###",
+   "#0#R0~11#",
+   "#########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "M"
+   },
+   {
+    "type": "road",
+    "a": "C",
+    "b": "L"
+   },
+   {
+    "type": "water",
+    "target": "L"
+   },
+   {
+    "type": "power",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "M"
+   }
+  ],
+  "budget": {
+   "road": 2,
+   "ramp": 1,
+   "bridge": 5,
+   "pipe": 7,
+   "cable": 7,
+   "pump": 1,
+   "culvert": 7
+  },
+  "solutions": [
+   [
+    "#########",
+    "#0#11&G0#",
+    "#0#L1&###",
+    "##=%1&#0#",
+    "#o$UH&01#",
+    "#oC++&M##",
+    "#ooo0~###",
+    "#0#R0~11#",
+    "#########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level, and every pump must touch a live cable.",
+   "clue": "There are 5 bridges for every network that has to cross the river; 7 culverts means exactly 7 cells must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 30,
+   "distinct": 1,
+   "greedy": [
+    0,
+    510
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (Blackout: exactly one minimal layout, greedy fails every demand order, pump and 3+ culverts, tight budget, no alternative layouts inside budget)"
+ },
+ {
+  "id": "B9",
+  "name": "Zero Hour",
+  "tier": "blackout",
+  "rows": [
+   "##########",
+   "#R0#00#01#",
+   "#000H##M##",
+   "#~~~~~~~~#",
+   "#0011#G00#",
+   "##L222111#",
+   "#011C1#11#",
+   "##########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "L"
+   },
+   {
+    "type": "water",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "C"
+   },
+   {
+    "type": "power",
+    "target": "M"
+   }
+  ],
+  "budget": {
+   "road": 4,
+   "ramp": 2,
+   "bridge": 7,
+   "pipe": 5,
+   "cable": 8,
+   "pump": 2,
+   "culvert": 9
+  },
+  "solutions": [
+   [
+    "##########",
+    "#R0#00#01#",
+    "#o00H##M##",
+    "#%&&&&&&~#",
+    "#oUU+#G/0#",
+    "##L%&=/=1#",
+    "#01oC1#11#",
+    "##########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level, and every pump must touch a live cable.",
+   "clue": "There are 7 bridges for every network that has to cross the river; 9 culverts means exactly 9 cells must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 37,
+   "distinct": 1,
+   "greedy": [
+    0,
+    180
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (Blackout: exactly one minimal layout, greedy fails every demand order, pump and 3+ culverts, tight budget, no alternative layouts inside budget)"
+ },
+ {
+  "id": "B10",
+  "name": "Total Blackout",
+  "tier": "blackout",
+  "rows": [
+   "#########",
+   "#00~0#H0#",
+   "##L~0000#",
+   "#00~0000#",
+   "#G0~R111#",
+   "##0~~11##",
+   "#1#0~#1C#",
+   "#M10~#11#",
+   "#########"
+  ],
+  "reservoirHeight": 0,
+  "fixedPumpHeight": 0,
+  "demands": [
+   {
+    "type": "road",
+    "a": "H",
+    "b": "C"
+   },
+   {
+    "type": "water",
+    "target": "C"
+   },
+   {
+    "type": "water",
+    "target": "M"
+   },
+   {
+    "type": "power",
+    "target": "L"
+   }
+  ],
+  "budget": {
+   "road": 4,
+   "ramp": 1,
+   "bridge": 6,
+   "pipe": 9,
+   "cable": 9,
+   "pump": 2,
+   "culvert": 8
+  },
+  "solutions": [
+   [
+    "#########",
+    "#00~0#H0#",
+    "##L&++=0#",
+    "#0+&oU/0#",
+    "#G+~Ro=1#",
+    "##+&%o%##",
+    "#1#+%#%C#",
+    "#MoU%#11#",
+    "#########"
+   ]
+  ],
+  "hints": {
+   "rule": "A powered pump lifts water one level, and every pump must touch a live cable.",
+   "clue": "There are 6 bridges for every network that has to cross the river; 8 culverts means exactly 8 cells must carry two networks; at least one shared cell is on the river."
+  },
+  "stats": {
+   "shortest": 39,
+   "distinct": 1,
+   "greedy": [
+    0,
+    200
+   ]
+  },
+  "generated": true,
+  "source": "Generated and proved by Tools/solver (Blackout: exactly one minimal layout, greedy fails every demand order, pump and 3+ culverts, tight budget, no alternative layouts inside budget)"
+ }
+]

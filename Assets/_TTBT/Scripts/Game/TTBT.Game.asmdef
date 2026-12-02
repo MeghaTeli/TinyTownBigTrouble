@@ -1,0 +1,14 @@
+{
+    "name": "TTBT.Game",
+    "rootNamespace": "TTBT.Game",
+    "references": ["TTBT.Core", "Unity.TextMeshPro", "Unity.InputSystem"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,270 @@
+using System.Collections.Generic;
+using System.Linq;
+using TTBT.Core;
+using UnityEngine;
+
+namespace TTBT.Game
+{
+    /// <summary>Draws GridModel + SimResult. Connectivity is never read back from sprites (TDD rule of the codebase).</summary>
+    public sealed class BoardView : MonoBehaviour
+    {
+        public bool ShowHeights = true, ShowRoad, ShowWater, ShowPower;
+
+        sealed class CellView
+        {
+            public SpriteRenderer Terrain, Tint, Road, Culvert, Pump, Pole, Hub, Storm, Lit, HeightChip, Arrow;
+            public readonly SpriteRenderer[] Rails = new SpriteRenderer[4];
+            public readonly LineRenderer[] PipeOuter = new LineRenderer[4], PipeInner = new LineRenderer[4], Wire = new LineRenderer[4];
+            public float RestoreT;
+        }
+
+        readonly Dictionary<Cell, CellView> _views = new Dictionary<Cell, CellView>();
+        readonly Dictionary<Cell, int> _visH = new Dictionary<Cell, int>();
+        Transform _root; Material _lineMat; SpriteRenderer _ghost, _ghostPiece;
+        Cell? _flash; float _flashT;
+        GameSession S => GameSession.I;
+        TTBTAssets A => TTBTAssets.I;
+
+        static readonly Color PipeWet = new Color32(111, 176, 216, 255), PipeDry = new Color32(139, 147, 155, 255),
+            PipeWetDark = new Color32(47, 95, 128, 255), PipeDryDark = new Color32(85, 92, 99, 255),
+            WireLive = new Color32(240, 190, 70, 255), WireDead = new Color32(74, 79, 86, 255);
+
+        void OnEnable() { S.LevelLoaded += Build; S.Simulated += Refresh; S.HintFlash += c => { _flash = c; _flashT = Time.time; }; }
+        void OnDisable() { if (S) { S.LevelLoaded -= Build; S.Simulated -= Refresh; } }
+
+        Material LineMat => A.lineMaterial ? A.lineMaterial : _lineMat ? _lineMat : (_lineMat = new Material(Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default") ?? Shader.Find("Sprites/Default")));
+
+        /// <summary>Editor scene preview: builds the current GameSession district as real scene objects (TTBT > 5).</summary>
+        public void BuildNow() => Build();
+
+        public int VisualHeight(Cell c) => _visH.TryGetValue(c, out var h) ? h : S.Level.HeightOf(c);
+
+        SpriteRenderer SR(Transform parent, string name, int order, string sprite = null)
+        {
+            var go = new GameObject(name); go.transform.SetParent(parent, false);
+            var sr = go.AddComponent<SpriteRenderer>(); sr.sortingOrder = order; if (sprite != null) sr.sprite = A.Sprite(sprite);
+            return sr;
+        }
+
+        LineRenderer LR(Transform parent, string name, int order, float width)
+        {
+            var go = new GameObject(name); go.transform.SetParent(parent, false);
+            var lr = go.AddComponent<LineRenderer>(); lr.useWorldSpace = true; lr.positionCount = 2; lr.widthMultiplier = width;
+            lr.material = LineMat; lr.sortingOrder = order; lr.numCapVertices = 4; lr.enabled = false; return lr;
+        }
+
+        static int Variant(Cell c) => (int)(((uint)c.Key * 2654435761u) % 3u);
+
+        void Build()
+        {
+            UiKit.KillBaked(transform, "Board");   // old runtime board, or the preview baked into the scene
+            _root = new GameObject("Board").transform; _root.SetParent(transform, false); UiKit.TagPreview(_root.gameObject);
+            _views.Clear(); _visH.Clear();
+            var lv = S.Level;
+            foreach (var c in lv.AllCells())
+            {
+                if (lv.Kind(c) != CellKind.Object) continue;
+                char ch = lv.Char(c);
+                if (ch == 'R' || ch == 'P') { _visH[c] = lv.HeightOf(c); continue; }
+                var hs = Enumerable.Range(0, 4).Select(c.Step).Where(n => lv.Kind(n) == CellKind.Land).Select(lv.HeightOf).ToList();
+                _visH[c] = hs.Count > 0 ? Mathf.RoundToInt((float)hs.Average()) : 0;
+            }
+            for (int r = 1; r < lv.Height - 1; r++)
+                for (int col = 1; col < lv.Width - 1; col++)
+                {
+                    var c = new Cell(r, col); var v = new CellView(); var kind = lv.Kind(c); int h = VisualHeight(c);
+                    var t = new GameObject($"Cell {c}").transform; t.SetParent(_root, false);
+                    var ground = Iso.CellToWorld(r, col, 0); var top = Iso.CellToWorld(r, col, h);
+                    SR(t, "Shadow", Iso.Order(r, col, 0) - 100000, "Terrain/shadow").transform.position = ground + new Vector3(0.07f, -0.1f, 0);
+                    string terrain = kind == CellKind.Block ? "Terrain/rock_h1" : kind == CellKind.River ? $"Terrain/river_v{Variant(c)}" : $"Terrain/land_h{Mathf.Min(3, h)}_v{Variant(c)}";
+                    v.Terrain = SR(t, "Terrain", Iso.Order(r, col, Layer.Terrain), terrain); v.Terrain.transform.position = ground;
+                    Transform piece = new GameObject("Top").transform; piece.SetParent(t, false); piece.position = top;
+                    v.Tint = SR(piece, "Tint", Iso.Order(r, col, Layer.Tint));
+                    v.Road = SR(piece, "Road", Iso.Order(r, col, Layer.Road));
+                    for (int d = 0; d < 4; d++) v.Rails[d] = SR(piece, "Rail" + Cell.DirNames[d], Iso.Order(r, col, d < 1 || d == 3 ? Layer.RailBack : Layer.RailFront), $"Pieces/Bridge/bridge_rail_{Cell.DirNames[d]}");
+                    v.Culvert = SR(piece, "Culvert", Iso.Order(r, col, Layer.Culvert), "Pieces/Culvert/culvert");
+                    v.Hub = SR(piece, "PipeHub", Iso.Order(r, col, Layer.Pipe) + 1);
+                    v.Pole = SR(piece, "Pole", Iso.Order(r, col, Layer.Pole));
+                    v.Pump = SR(piece, "Pump", Iso.Order(r, col, Layer.Pump));
+                    v.Arrow = SR(piece, "FlowArrow", Iso.Order(r, col, Layer.Arrow));
+                    v.HeightChip = SR(piece, "Height", Iso.Order(r, col, Layer.Height), $"../UI/Icons/height_{Mathf.Clamp(lv.HeightOf(c), 0, 3)}");
+                    v.HeightChip.transform.localPosition = new Vector3(-0.24f, 0f, 0); v.HeightChip.transform.localScale = Vector3.one * 0.22f;
+                    for (int d = 0; d < 4; d++)
+                    {
+                        v.PipeOuter[d] = LR(piece, "PipeO" + d, Iso.Order(r, col, Layer.Pipe), 0.066f);
+                        v.PipeInner[d] = LR(piece, "PipeI" + d, Iso.Order(r, col, Layer.Pipe) + 1, 0.047f);
+                        v.Wire[d] = LR(piece, "Wire" + d, Iso.Order(r, col, Layer.Wire), 0.014f);
+                    }
+                    if (kind == CellKind.Object)
+                    {
+                        char ch = lv.Char(c);
+                        string b = ch switch { 'H' => "home", 'M' => "market", 'C' => "clinic", 'L' => "mill", _ => null };
+                        if (ch == 'R') SR(piece, "Reservoir", Iso.Order(r, col, Layer.Building), "Buildings/reservoir");
+                        else if (ch == 'G') SR(piece, "Generator", Iso.Order(r, col, Layer.Building), "Buildings/generator");
+                        else if (b != null)
+                        {
+                            v.Storm = SR(piece, "Storm", Iso.Order(r, col, Layer.Building), $"Buildings/{b}_storm");
+                            v.Lit = SR(piece, "Restored", Iso.Order(r, col, Layer.BuildingLit), $"Buildings/{b}_restored");
+                            v.Lit.color = new Color(1, 1, 1, 0);
+                        }
+                    }
+                    _views[c] = v;
+                }
+            var gt = new GameObject("Ghost").transform; gt.SetParent(_root, false);
+            _ghost = SR(gt, "GhostTile", 0); _ghostPiece = SR(gt, "GhostPiece", 0); _ghostPiece.color = new Color(1, 1, 1, 0.55f);
+            Refresh();
+        }
+
+        string RoadMask(Cell c)
+        {
+            var g = S.Grid; var m = "";
+            for (int d = 0; d < 4; d++) { var n = c.Step(d); if (g.Get(n).Road != RoadKind.None && Mathf.Abs(VisualHeight(n) - VisualHeight(c)) <= 1) m += Cell.DirNames[d]; }
+            return m;
+        }
+
+        public string RampDir(Cell c)
+        {
+            var lv = S.Level; int h = VisualHeight(c);
+            for (int pass = 0; pass < 2; pass++)
+                for (int d = 0; d < 4; d++)
+                {
+                    var n = c.Step(d); var k = lv.Kind(n);
+                    if ((k == CellKind.Land || k == CellKind.Object) && VisualHeight(n) == h + 1 && (pass == 1 || S.Grid.Get(n).Road != RoadKind.None)) return Cell.DirNames[d];
+                }
+            return "N";
+        }
+
+        Vector3 Centre(Cell c, float lift) => Iso.CellToWorld(c.Row, c.Col, VisualHeight(c)) + new Vector3(0, lift, 0);
+
+        void Refresh()
+        {
+            if (!_root) return;
+            var lv = S.Level; var g = S.Grid; var sim = S.Sim;
+            foreach (var kv in _views)
+            {
+                var c = kv.Key; var v = kv.Value; var st = g.Get(c); var u = g.UtilAt(c); char ch = lv.Char(c);
+                // tints (outline + colour, never colour alone)
+                string tint = null;
+                if (ShowPower && sim.Live.Contains(c)) tint = "Overlays/net_power";
+                if (ShowWater && sim.Wet.Contains(c)) tint = "Overlays/net_water";
+                if (ShowRoad && st.Road != RoadKind.None) tint = "Overlays/net_road";
+                v.Tint.sprite = tint != null ? A.Sprite(tint) : null;
+                // road layer
+                string mask = RoadMask(c);
+                v.Road.sprite = st.Road switch
+                {
+                    RoadKind.Road => A.Sprite("Pieces/Road/road_" + (mask.Length == 0 ? "none" : mask)),
+                    RoadKind.Ramp => A.Sprite("Pieces/Ramp/ramp_up_" + RampDir(c)),
+                    RoadKind.Bridge => A.Sprite("Pieces/Bridge/bridge_deck_" + (mask.IndexOfAny(new[] { 'N', 'S' }) >= 0 && mask.IndexOfAny(new[] { 'E', 'W' }) >= 0 ? "X" : mask.IndexOfAny(new[] { 'E', 'W' }) >= 0 ? "EW" : "NS")),
+                    _ => null
+                };
+                for (int d = 0; d < 4; d++) v.Rails[d].enabled = st.Road == RoadKind.Bridge && !mask.Contains(Cell.DirNames[d]);
+                v.Culvert.enabled = st.HasCulvert;
+                // pipes: half-lines from my centre to the midpoint with each joined neighbour
+                bool wet = sim.Wet.Contains(c), isPipe = u == Utility.Pipe || u == Utility.Pump;
+                v.Hub.sprite = isPipe ? A.Sprite(wet ? "Pieces/Pipe/pipe_wet_hub" : "Pieces/Pipe/pipe_dry_hub") : null;
+                bool live = sim.Live.Contains(c), isCable = u == Utility.Cable;
+                v.Pole.sprite = isCable ? A.Sprite(live ? "Pieces/Cable/pole_live" : "Pieces/Cable/pole_dead") : null;
+                for (int d = 0; d < 4; d++)
+                {
+                    var n = c.Step(d); var un = g.UtilAt(n); char chn = lv.Char(n);
+                    bool pj = isPipe && (un == Utility.Pipe || un == Utility.Pump || chn == 'R' || (lv.Kind(n) == CellKind.Object && lv.Demands.Any(x => x.Type == DemandType.Water && x.Target == chn)));
+                    v.PipeOuter[d].enabled = v.PipeInner[d].enabled = pj;
+                    if (pj)
+                    {
+                        var a = Centre(c, 0.031f); var b = (a + Centre(n, 0.031f)) * 0.5f;
+                        v.PipeOuter[d].SetPositions(new[] { a, b }); v.PipeInner[d].SetPositions(new[] { a, b });
+                        v.PipeOuter[d].startColor = v.PipeOuter[d].endColor = wet ? PipeWetDark : PipeDryDark;
+                        v.PipeInner[d].startColor = v.PipeInner[d].endColor = wet ? PipeWet : PipeDry;
+                    }
+                    bool wj = isCable && (un == Utility.Cable || un == Utility.Pump || chn == 'G' || (lv.Kind(n) == CellKind.Object && lv.Demands.Any(x => x.Type == DemandType.Power && x.Target == chn)));
+                    v.Wire[d].enabled = wj;
+                    if (wj)
+                    {
+                        var a = Centre(c, 0.195f); var b = (a + Centre(n, un == Utility.Cable ? 0.195f : 0.12f)) * 0.5f;
+                        v.Wire[d].SetPositions(new[] { a, b }); v.Wire[d].startColor = v.Wire[d].endColor = live ? WireLive : WireDead;
+                    }
+                }
+                v.Pump.sprite = u == Utility.Pump ? A.Sprite($"Pieces/Pump/{(ch == 'P' ? "fixedpump" : "pump")}_{(sim.Powered.Contains(c) ? "on" : "off")}") : null;
+                v.HeightChip.enabled = ShowHeights && (lv.Kind(c) == CellKind.Land || ch == 'R' || ch == 'P');
+                // flow arrows: drawn on the upstream cell pointing at this one
+                v.Arrow.sprite = null;
+            }
+            if (ShowWater)
+                foreach (var kv in sim.FlowFrom)
+                    if (kv.Value.HasValue && _views.TryGetValue(kv.Value.Value, out var fv))
+                        for (int d = 0; d < 4; d++) if (kv.Value.Value.Step(d).Equals(kv.Key)) fv.Arrow.sprite = A.Sprite("Overlays/flow_arrow_" + Cell.DirNames[d]);
+            if (!Application.isPlaying)   // no Update() in edit mode: show restored buildings at once
+                foreach (var kv in _views)
+                    if (kv.Value.Lit) { kv.Value.RestoreT = BuildingRestored(lv.Char(kv.Key)) ? 1 : 0; kv.Value.Lit.color = new Color(1, 1, 1, kv.Value.RestoreT); }
+        }
+
+        bool BuildingRestored(char letter)
+        {
+            bool any = false, ok = true; var lv = S.Level;
+            for (int i = 0; i < lv.Demands.Length; i++) if (lv.Demands[i].Involves(letter)) { any = true; ok &= S.Sim.Verdicts[i]; }
+            return any && ok;
+        }
+
+        void Update()
+        {
+            if (!_root || S.Level == null) return;
+            foreach (var kv in _views)
+            {
+                var v = kv.Value; if (!v.Lit) continue;
+                bool ok = BuildingRestored(S.Level.Char(kv.Key));
+                v.RestoreT = Mathf.MoveTowards(v.RestoreT, ok ? 1 : 0, Time.deltaTime * 2.5f);
+                v.Lit.color = new Color(1, 1, 1, v.RestoreT);
+            }
+            if (_flash.HasValue && _views.TryGetValue(_flash.Value, out var fv2))
+            {
+                float k = Time.time - _flashT;
+                fv2.Tint.sprite = k < 1.6f && Mathf.Sin(k * 18) > 0 ? A.Sprite("Overlays/hover") : null;
+                if (k >= 1.6f) { _flash = null; Refresh(); }
+            }
+        }
+
+        public void SetGhost(Cell? cell, Placement p, Piece tool)
+        {
+            if (!_ghost) return;
+            if (!cell.HasValue) { _ghost.sprite = null; _ghostPiece.sprite = null; return; }
+            var c = cell.Value; var pos = Iso.CellToWorld(c.Row, c.Col, VisualHeight(c));
+            _ghost.transform.position = _ghostPiece.transform.position = pos;
+            _ghost.sortingOrder = Iso.Order(c.Row, c.Col, Layer.Ghost); _ghostPiece.sortingOrder = Iso.Order(c.Row, c.Col, Layer.GhostPiece);
+            _ghost.sprite = A.Sprite(p.Ok ? "Overlays/ghost_valid" : "Overlays/ghost_invalid");
+            _ghostPiece.sprite = !p.Ok ? null : tool switch
+            {
+                Piece.Road => A.Sprite("Pieces/Road/road_none"),
+                Piece.Ramp => A.Sprite("Pieces/Ramp/ramp_up_" + RampDir(c)),
+                Piece.Bridge => A.Sprite("Pieces/Bridge/bridge_deck_NS"),
+                Piece.Pipe => A.Sprite("Pieces/Pipe/pipe_dry_hub"),
+                Piece.Cable => A.Sprite("Pieces/Cable/pole_dead"),
+                Piece.Pump => A.Sprite("Pieces/Pump/pump_off"),
+                _ => null
+            };
+        }
+
+        /// <summary>TDD §6 picking: test each cell's top diamond at its own height; the nearest-to-camera hit wins.</summary>
+        public Cell? Pick(Vector2 world)
+        {
+            if (S.Level == null) return null;
+            Cell? best = null; int bestD = -1;
+            foreach (var c in _views.Keys)
+                if (Iso.InsideDiamond(world, Iso.CellToWorld(c.Row, c.Col, VisualHeight(c))) && c.Row + c.Col > bestD) { best = c; bestD = c.Row + c.Col; }
+            return best;
+        }
+
+        public Bounds BoardBounds()
+        {
+            var b = new Bounds(Vector3.zero, Vector3.zero); bool first = true;
+            foreach (var v in _views.Values)
+            {
+                var r = v.Terrain.bounds; if (first) { b = r; first = false; } else b.Encapsulate(r);
+            }
+            b.Encapsulate(b.max + new Vector3(0, 0.6f, 0)); // room for buildings and poles
+            return b;
+        }
+
+        public void Redraw() => Refresh();
+    }
+}

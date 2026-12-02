@@ -1,0 +1,345 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae02d132a0a9c284d816672086385af9, type: 3}
+  m_Name: TTBTAssets
+  m_EditorClassIdentifier: TTBT.Game::TTBT.Game.TTBTAssets
+  levelsJson: {fileID: 4900000, guid: 29ca392974b94144f97db385f26680f6, type: 3}
+  headingFont: {fileID: 12800000, guid: 17d99fc586b8c374099a9e79554a4ab7, type: 3}
+  bodyFont: {fileID: 12800000, guid: 61954470d5035e948866f271579c9aea, type: 3}
+  bodyBoldFont: {fileID: 12800000, guid: b608bdaa0ee978643be38b7757d345a1, type: 3}
+  headingTMP: {fileID: 11400000, guid: f8dc5bb79034f0341993da53d2ea5b0b, type: 2}
+  bodyTMP: {fileID: 11400000, guid: c3234a3a4b528c2468cd2e8d3bf799f0, type: 2}
+  bodyBoldTMP: {fileID: 11400000, guid: 1d6a7e39b7d10514cb265305f9a70ea2, type: 2}
+  lineMaterial: {fileID: 2100000, guid: e8bf095be279cd24eb3b86bdece0aa35, type: 2}
+  rainMaterial: {fileID: 2100000, guid: e645424ad11d0ca4e860f4c82c51865e, type: 2}
+  sprites:
+  - key: Buildings/clinic_restored
+    sprite: {fileID: 21300000, guid: 12655ef8cf03f3a448e82b2f6b361dc3, type: 3}
+  - key: Buildings/clinic_storm
+    sprite: {fileID: 21300000, guid: cb6b5f53f99c9e14a8d19ca3a636cb2d, type: 3}
+  - key: Buildings/generator
+    sprite: {fileID: 21300000, guid: b4a1bd7a5639ce24cad2c07c6565fc7a, type: 3}
+  - key: Buildings/home_restored
+    sprite: {fileID: 21300000, guid: 0e2178dff1ca2d740bfc03c661b4da6d, type: 3}
+  - key: Buildings/home_storm
+    sprite: {fileID: 21300000, guid: df1c8c9b9e90a8f4e99826ad7d29798c, type: 3}
+  - key: Buildings/market_restored
+    sprite: {fileID: 21300000, guid: 1f10f86877583134c88d534f25bf3c87, type: 3}
+  - key: Buildings/market_storm
+    sprite: {fileID: 21300000, guid: 9b1ff43db2f8c6a46bc3bf1ae52b0064, type: 3}
+  - key: Buildings/mill_restored
+    sprite: {fileID: 21300000, guid: 954cd6bcf065fa949994c2dadf4a30d5, type: 3}
+  - key: Buildings/mill_storm
+    sprite: {fileID: 21300000, guid: f6691bf98812c584fb671b9e0d012131, type: 3}
+  - key: Buildings/reservoir
+    sprite: {fileID: 21300000, guid: 813bc32236f398640b783345da9106df, type: 3}
+  - key: Overlays/flow_arrow_E
+    sprite: {fileID: 21300000, guid: 09c1f9e278e4ec744a45448985744016, type: 3}
+  - key: Overlays/flow_arrow_N
+    sprite: {fileID: 21300000, guid: bd873d59c38d1d84ea4228ef5b9ec34f, type: 3}
+  - key: Overlays/flow_arrow_S
+    sprite: {fileID: 21300000, guid: 52da673d5725dfc468650d6d3ecab7ce, type: 3}
+  - key: Overlays/flow_arrow_W
+    sprite: {fileID: 21300000, guid: 46695b90074c64448b5eb92a5eb2232e, type: 3}
+  - key: Overlays/ghost_invalid
+    sprite: {fileID: 21300000, guid: 56bcf47340e111d4ea08667c593565f0, type: 3}
+  - key: Overlays/ghost_valid
+    sprite: {fileID: 21300000, guid: b0f2996c8a0079e4b964cef83e3b50aa, type: 3}
+  - key: Overlays/hover
+    sprite: {fileID: 21300000, guid: 7efe8713da3847a488edb8da8439427b, type: 3}
+  - key: Overlays/net_broken
+    sprite: {fileID: 21300000, guid: 6cd6ec0975e91254095dcf220cd4a27e, type: 3}
+  - key: Overlays/net_power
+    sprite: {fileID: 21300000, guid: 42ceae487ed10404895d1672e9b6eda9, type: 3}
+  - key: Overlays/net_road
+    sprite: {fileID: 21300000, guid: f39d8ff711dd9b54694456c6839ed563, type: 3}
+  - key: Overlays/net_water
+    sprite: {fileID: 21300000, guid: a9e3f61e951896545a46c8445c6cbf69, type: 3}
+  - key: Pieces/Bridge/bridge_deck_EW
+    sprite: {fileID: 21300000, guid: 177b2b7ecfb3bb044b9f9ca2adbc6ee3, type: 3}
+  - key: Pieces/Bridge/bridge_deck_NS
+    sprite: {fileID: 21300000, guid: 2efadb343fbb1ca41942150c3834e714, type: 3}
+  - key: Pieces/Bridge/bridge_deck_X
+    sprite: {fileID: 21300000, guid: 27b6056c08e2cf446a2217fcbe1e7dc6, type: 3}
+  - key: Pieces/Bridge/bridge_rail_E
+    sprite: {fileID: 21300000, guid: 2b7d0a008a19d3544a671777357bfe56, type: 3}
+  - key: Pieces/Bridge/bridge_rail_N
+    sprite: {fileID: 21300000, guid: 5c7c5a5d40f4d474383623c6a01b39cb, type: 3}
+  - key: Pieces/Bridge/bridge_rail_S
+    sprite: {fileID: 21300000, guid: e4f78c794c259f846abc80f26935aa56, type: 3}
+  - key: Pieces/Bridge/bridge_rail_W
+    sprite: {fileID: 21300000, guid: 82fc8da5f64aa614fb00ca78982754aa, type: 3}
+  - key: Pieces/Cable/pole_dead
+    sprite: {fileID: 21300000, guid: beb3a6b3416fe1b47b346051f50a1707, type: 3}
+  - key: Pieces/Cable/pole_live
+    sprite: {fileID: 21300000, guid: 6a07b5eeb47cf3f48b3f37b546f38d3d, type: 3}
+  - key: Pieces/Cable/wire_dead_E
+    sprite: {fileID: 21300000, guid: e0fbeac3d0a174f488cd0ae5e6953fcf, type: 3}
+  - key: Pieces/Cable/wire_dead_N
+    sprite: {fileID: 21300000, guid: a809893e3bbf14f45837fff4d3694520, type: 3}
+  - key: Pieces/Cable/wire_dead_S
+    sprite: {fileID: 21300000, guid: 5f5ac7eee72667b47b8fcf1064c279ba, type: 3}
+  - key: Pieces/Cable/wire_dead_W
+    sprite: {fileID: 21300000, guid: 8e99eaa60d760d84f83bcfc6737ee9cc, type: 3}
+  - key: Pieces/Cable/wire_live_E
+    sprite: {fileID: 21300000, guid: af0042e808c9a2f4893a87c4d1baab12, type: 3}
+  - key: Pieces/Cable/wire_live_N
+    sprite: {fileID: 21300000, guid: fc11432c9882cae45a866d6e1ff61f9f, type: 3}
+  - key: Pieces/Cable/wire_live_S
+    sprite: {fileID: 21300000, guid: b732cf67e74fb5e4e9b70f39d1b01e72, type: 3}
+  - key: Pieces/Cable/wire_live_W
+    sprite: {fileID: 21300000, guid: 5011c0eb58965f6439b77e640f26b89f, type: 3}
+  - key: Pieces/Culvert/culvert
+    sprite: {fileID: 21300000, guid: 286af02dfd0e05a4aa7d25c6d0c8c806, type: 3}
+  - key: Pieces/Pipe/pipe_dry_E
+    sprite: {fileID: 21300000, guid: a9bd55bc8a897264aaa5eda67e0daacf, type: 3}
+  - key: Pieces/Pipe/pipe_dry_hub
+    sprite: {fileID: 21300000, guid: 1a407f4da199b544e86a64d237c99100, type: 3}
+  - key: Pieces/Pipe/pipe_dry_N
+    sprite: {fileID: 21300000, guid: 3edd3abff11b448469fa8bdee9ded101, type: 3}
+  - key: Pieces/Pipe/pipe_dry_S
+    sprite: {fileID: 21300000, guid: 2ef2f19e34cd9ed4c8bbc0c831bf40d2, type: 3}
+  - key: Pieces/Pipe/pipe_dry_W
+    sprite: {fileID: 21300000, guid: 78f843ada779a384f945e75b57086a48, type: 3}
+  - key: Pieces/Pipe/pipe_wet_E
+    sprite: {fileID: 21300000, guid: a0d18002dcd487d4e8a0425d0263c095, type: 3}
+  - key: Pieces/Pipe/pipe_wet_hub
+    sprite: {fileID: 21300000, guid: 09747727aa4bff045b82995e0a84bb26, type: 3}
+  - key: Pieces/Pipe/pipe_wet_N
+    sprite: {fileID: 21300000, guid: 03c3b4e1ad6399f4fab01b8a8d546e40, type: 3}
+  - key: Pieces/Pipe/pipe_wet_S
+    sprite: {fileID: 21300000, guid: 6c5b2955bc332a04c8ca236ed304df7a, type: 3}
+  - key: Pieces/Pipe/pipe_wet_W
+    sprite: {fileID: 21300000, guid: b981ccc361933b546807cf7b1094cfcd, type: 3}
+  - key: Pieces/Pump/fixedpump_off
+    sprite: {fileID: 21300000, guid: 32bcce79e3b4da3439dada3b77903e8e, type: 3}
+  - key: Pieces/Pump/fixedpump_on
+    sprite: {fileID: 21300000, guid: 1df8dfb1d359def4fb9a8ef49349c8da, type: 3}
+  - key: Pieces/Pump/pump_off
+    sprite: {fileID: 21300000, guid: 2477127afa1ace74eae764a9029352c1, type: 3}
+  - key: Pieces/Pump/pump_on
+    sprite: {fileID: 21300000, guid: 9345a4d4147ded04ab473e7be3d6da19, type: 3}
+  - key: Pieces/Ramp/ramp_up_E
+    sprite: {fileID: 21300000, guid: adfdb116c23e11a4bbee014070858532, type: 3}
+  - key: Pieces/Ramp/ramp_up_N
+    sprite: {fileID: 21300000, guid: 3700895c6a122394982e1ef2640862dd, type: 3}
+  - key: Pieces/Ramp/ramp_up_S
+    sprite: {fileID: 21300000, guid: 55db304c1491a7849949ffe3a1858ba4, type: 3}
+  - key: Pieces/Ramp/ramp_up_W
+    sprite: {fileID: 21300000, guid: 18a60ce466875aa43a4cdf3d74d1de1b, type: 3}
+  - key: Pieces/Road/road_E
+    sprite: {fileID: 21300000, guid: f0476749adb6c92468783d56e8beaccd, type: 3}
+  - key: Pieces/Road/road_ES
+    sprite: {fileID: 21300000, guid: 68819953bbb7f50439a04b97bc4d0c34, type: 3}
+  - key: Pieces/Road/road_ESW
+    sprite: {fileID: 21300000, guid: a93c97d2532f8b244827ecb56d4f257d, type: 3}
+  - key: Pieces/Road/road_EW
+    sprite: {fileID: 21300000, guid: db50a92cd11218c4e8c00b41bfb62429, type: 3}
+  - key: Pieces/Road/road_N
+    sprite: {fileID: 21300000, guid: 16ce9f1ee2a29784e87bcdf5b4c1fbbb, type: 3}
+  - key: Pieces/Road/road_NE
+    sprite: {fileID: 21300000, guid: 6b7ec0bc6f5ac2b4abf44791e577f0f0, type: 3}
+  - key: Pieces/Road/road_NES
+    sprite: {fileID: 21300000, guid: c9ed9ce4c3e408241b740996b0df8187, type: 3}
+  - key: Pieces/Road/road_NESW
+    sprite: {fileID: 21300000, guid: 0b3d3c061bd94d0438852710eaac87e8, type: 3}
+  - key: Pieces/Road/road_NEW
+    sprite: {fileID: 21300000, guid: 5b24acb7f1051f848a7fea7de0586d1a, type: 3}
+  - key: Pieces/Road/road_none
+    sprite: {fileID: 21300000, guid: 6484c33f02970214185bd9bf45402568, type: 3}
+  - key: Pieces/Road/road_NS
+    sprite: {fileID: 21300000, guid: ddff3115c2ac57c42963934d3be7c31f, type: 3}
+  - key: Pieces/Road/road_NSW
+    sprite: {fileID: 21300000, guid: d2118643b0eb7cd4e9cc05a76b612b61, type: 3}
+  - key: Pieces/Road/road_NW
+    sprite: {fileID: 21300000, guid: f4ec5416d88c2394ca7c90e195886305, type: 3}
+  - key: Pieces/Road/road_S
+    sprite: {fileID: 21300000, guid: 4f5dfa63b7d7dbb42b6b4c55eeafdf2f, type: 3}
+  - key: Pieces/Road/road_SW
+    sprite: {fileID: 21300000, guid: a19a9bb243e18f84f89b68695e500b90, type: 3}
+  - key: Pieces/Road/road_W
+    sprite: {fileID: 21300000, guid: b6d08954bfabefb448e2652375f49a9b, type: 3}
+  - key: Props/crate_wood_0
+    sprite: {fileID: 21300000, guid: e73080d94bc84da4fb51b0e742414ea5, type: 3}
+  - key: Props/crate_wood_1
+    sprite: {fileID: 21300000, guid: fbd2ed1b53570a6498d4d61f1e4aa192, type: 3}
+  - key: Props/crate_wood_2
+    sprite: {fileID: 21300000, guid: 8c9dff0d7a0cc58449d225e03efe739f, type: 3}
+  - key: Props/crate_wood_3
+    sprite: {fileID: 21300000, guid: 9ce62aea232c68d4f9df7151a09b20fe, type: 3}
+  - key: Props/crate_wood_4
+    sprite: {fileID: 21300000, guid: 6833987b4eaefe34ab1eda61007f1aa9, type: 3}
+  - key: Props/crate_wood_5
+    sprite: {fileID: 21300000, guid: c9c9f64df106d6e4d8829e6619888e0a, type: 3}
+  - key: Props/debris_branch
+    sprite: {fileID: 21300000, guid: f0da28f8294e9384eb10aad1308745e2, type: 3}
+  - key: Terrain/land_h0_v0
+    sprite: {fileID: 21300000, guid: c78c0326c9e4d6641b756fd2f914888e, type: 3}
+  - key: Terrain/land_h0_v1
+    sprite: {fileID: 21300000, guid: 851edcb66b5a7a94ca4bf5098c22a938, type: 3}
+  - key: Terrain/land_h0_v2
+    sprite: {fileID: 21300000, guid: 5f303eb7c4bb5054a850090ed798caf6, type: 3}
+  - key: Terrain/land_h1_v0
+    sprite: {fileID: 21300000, guid: be27d4a16769ea742a3c791ebee13bbd, type: 3}
+  - key: Terrain/land_h1_v1
+    sprite: {fileID: 21300000, guid: cf4f320f7bd65d14daaa061884f61e82, type: 3}
+  - key: Terrain/land_h1_v2
+    sprite: {fileID: 21300000, guid: e7bcf29928eeeaa43834cbafd27e2588, type: 3}
+  - key: Terrain/land_h2_v0
+    sprite: {fileID: 21300000, guid: 976042003fd39cf4a808e4e9c561f01c, type: 3}
+  - key: Terrain/land_h2_v1
+    sprite: {fileID: 21300000, guid: 482d3a1526679474281ab053a16e4f2d, type: 3}
+  - key: Terrain/land_h2_v2
+    sprite: {fileID: 21300000, guid: 63b462b4d8b71a84ab3e9201211281a4, type: 3}
+  - key: Terrain/land_h3_v0
+    sprite: {fileID: 21300000, guid: 8b52da07ffc4acc419abfa33c523aebe, type: 3}
+  - key: Terrain/land_h3_v1
+    sprite: {fileID: 21300000, guid: b3cb2868924d7a64e842010501b18c9e, type: 3}
+  - key: Terrain/land_h3_v2
+    sprite: {fileID: 21300000, guid: c5147a3675e6d8c45851e0bf174bed2c, type: 3}
+  - key: Terrain/river_v0
+    sprite: {fileID: 21300000, guid: f2c153b1d415d5646aafda0e177a4f0b, type: 3}
+  - key: Terrain/river_v1
+    sprite: {fileID: 21300000, guid: 31a7bb6521fb9154b8aaace927e0c3e8, type: 3}
+  - key: Terrain/river_v2
+    sprite: {fileID: 21300000, guid: d6b36ff19920d6544aba3d0afee88f8b, type: 3}
+  - key: Terrain/rock_h1
+    sprite: {fileID: 21300000, guid: ec43a48554a08154abb2ddb8b8deb9f7, type: 3}
+  - key: Terrain/rock_h2
+    sprite: {fileID: 21300000, guid: 48bd16562824245478a2c0363f931cad, type: 3}
+  - key: Terrain/shadow
+    sprite: {fileID: 21300000, guid: e1b4573a685a874428f8449dc907b6aa, type: 3}
+  - key: ../UI/FX/rain_streak
+    sprite: {fileID: 21300000, guid: 62918190cff2c25439bbd8de7532b06d, type: 3}
+  - key: ../UI/FX/vignette
+    sprite: {fileID: 21300000, guid: 05b6ac874d4c17e49a77005a57d4f247, type: 3}
+  - key: ../UI/Icons/btn_check
+    sprite: {fileID: 21300000, guid: 9594951915a180640b64a1820f30fbce, type: 3}
+  - key: ../UI/Icons/btn_cross
+    sprite: {fileID: 21300000, guid: 203f4c1af37f5684e81a5ba4d6950f03, type: 3}
+  - key: ../UI/Icons/btn_hint
+    sprite: {fileID: 21300000, guid: e7d49d7d7492d204da55a06803273395, type: 3}
+  - key: ../UI/Icons/btn_lock
+    sprite: {fileID: 21300000, guid: e9eec5798aa571a479a12bddb27b00e0, type: 3}
+  - key: ../UI/Icons/btn_menu
+    sprite: {fileID: 21300000, guid: 9f72340db9d59534782a25e11c13e629, type: 3}
+  - key: ../UI/Icons/btn_overlay_height
+    sprite: {fileID: 21300000, guid: 469715ead4b5a744b80206736ae35a24, type: 3}
+  - key: ../UI/Icons/btn_overlay_power
+    sprite: {fileID: 21300000, guid: b22001077af475e45ae987987110d987, type: 3}
+  - key: ../UI/Icons/btn_overlay_road
+    sprite: {fileID: 21300000, guid: 60bb3519d59ca594f8fcd8fa6cc72c1f, type: 3}
+  - key: ../UI/Icons/btn_overlay_water
+    sprite: {fileID: 21300000, guid: 3a088410ee7988e4eb3bc91c7c3d6d85, type: 3}
+  - key: ../UI/Icons/btn_play
+    sprite: {fileID: 21300000, guid: b389231a5faa0ac4f88e957c0e0b0961, type: 3}
+  - key: ../UI/Icons/btn_redo
+    sprite: {fileID: 21300000, guid: b7fb740cda2522f49810d3b93184770f, type: 3}
+  - key: ../UI/Icons/btn_report
+    sprite: {fileID: 21300000, guid: 04fc23f6678e8f44aabad94cbd052326, type: 3}
+  - key: ../UI/Icons/btn_reset
+    sprite: {fileID: 21300000, guid: 93c0175d8b167134f8719c83f7d734e3, type: 3}
+  - key: ../UI/Icons/btn_settings
+    sprite: {fileID: 21300000, guid: 18acab55e48af0f4791afa9c99590abe, type: 3}
+  - key: ../UI/Icons/btn_sound
+    sprite: {fileID: 21300000, guid: cc6fe8cbced8ef343a72920709025b77, type: 3}
+  - key: ../UI/Icons/btn_undo
+    sprite: {fileID: 21300000, guid: b2416dbaf3a91184cbb184be9d423663, type: 3}
+  - key: ../UI/Icons/height_0
+    sprite: {fileID: 21300000, guid: f3acb02a15559ad4ba708b97745573a9, type: 3}
+  - key: ../UI/Icons/height_1
+    sprite: {fileID: 21300000, guid: 0739fb140b6bd824fb5a1aa684dcf3a3, type: 3}
+  - key: ../UI/Icons/height_2
+    sprite: {fileID: 21300000, guid: 9e2604b4ebf92bc438aa4ec5fc5494d5, type: 3}
+  - key: ../UI/Icons/height_3
+    sprite: {fileID: 21300000, guid: 1eebe9dac0df6e34b8743f0a75d8c91a, type: 3}
+  - key: ../UI/Icons/piece_bridge
+    sprite: {fileID: 21300000, guid: e6d4f04bf7eb1f94c8de294a7dba50ca, type: 3}
+  - key: ../UI/Icons/piece_cable
+    sprite: {fileID: 21300000, guid: 82653487c087d2445a2b92ac024083b4, type: 3}
+  - key: ../UI/Icons/piece_culvert
+    sprite: {fileID: 21300000, guid: e7166e6dec7fd2b47b58e42873294d79, type: 3}
+  - key: ../UI/Icons/piece_pipe
+    sprite: {fileID: 21300000, guid: 3a992dd0ef82ae94caaa3c76b5a73a6c, type: 3}
+  - key: ../UI/Icons/piece_pump
+    sprite: {fileID: 21300000, guid: 73c2862ad4de81a4abda1706f70dcb50, type: 3}
+  - key: ../UI/Icons/piece_ramp
+    sprite: {fileID: 21300000, guid: 5c89344978309a040bfa98b268a6f1fd, type: 3}
+  - key: ../UI/Icons/piece_road
+    sprite: {fileID: 21300000, guid: 10567b6f4e31f574da34fb7e019886f0, type: 3}
+  - key: ../UI/Panels/button
+    sprite: {fileID: 21300000, guid: 3b47218e5cb571140addf794dd3a0a9c, type: 3}
+  - key: ../UI/Panels/button_accent
+    sprite: {fileID: 21300000, guid: 7ec46e9830a1bde42a779340bbcb78ce, type: 3}
+  - key: ../UI/Panels/button_hover
+    sprite: {fileID: 21300000, guid: fcc6d45d08cb92c4d8ae84e7a9acdebb, type: 3}
+  - key: ../UI/Panels/panel
+    sprite: {fileID: 21300000, guid: 081b131a48f0bed4ab3b5abd06951ebe, type: 3}
+  - key: ../UI/Panels/panel_dark
+    sprite: {fileID: 21300000, guid: 9d50b727dd3f6f249bf25e8166a367dc, type: 3}
+  clips:
+  - key: Ambience/amb_pump_hum_loop
+    clip: {fileID: 8300000, guid: 0e6f22b51978cb641b675e35ad02e9df, type: 3}
+  - key: Ambience/amb_rain_light_loop
+    clip: {fileID: 8300000, guid: 63f90dfda61e49445aaebcb2ac533add, type: 3}
+  - key: Ambience/amb_storm_loop
+    clip: {fileID: 8300000, guid: e2df52ed34a927b47b018f1932efb298, type: 3}
+  - key: Ambience/amb_water_flow_loop
+    clip: {fileID: 8300000, guid: 5383295a62c67f44387ffec364ec4485, type: 3}
+  - key: Ambience/sfx_thunder_1
+    clip: {fileID: 8300000, guid: ae0cb7cb69515fe499339d31c423240c, type: 3}
+  - key: Ambience/sfx_thunder_2
+    clip: {fileID: 8300000, guid: 59146247983879544826d853e6190fcf, type: 3}
+  - key: Ambience/sfx_thunder_3
+    clip: {fileID: 8300000, guid: 4d519505e7dc4fd4380a2040039e9108, type: 3}
+  - key: Music/mus_expert_loop
+    clip: {fileID: 8300000, guid: cd1dd9994d88ef54091dec070162bd5d, type: 3}
+  - key: Music/mus_planning_loop
+    clip: {fileID: 8300000, guid: dfab7faf89e1620419cf5436c59d7325, type: 3}
+  - key: Music/mus_title_loop
+    clip: {fileID: 8300000, guid: d5b10bc0eed76c540aed9ae29e6f1639, type: 3}
+  - key: SFX/sfx_demand_lost
+    clip: {fileID: 8300000, guid: eb21da1f36dc44c42901ea20ddc00d5f, type: 3}
+  - key: SFX/sfx_demand_met
+    clip: {fileID: 8300000, guid: 1f52f62b3fc9a274999213ee07639bd4, type: 3}
+  - key: SFX/sfx_hint
+    clip: {fileID: 8300000, guid: e1b7d7823b3ec6c4c9bfe4dafe0d0598, type: 3}
+  - key: SFX/sfx_hover
+    clip: {fileID: 8300000, guid: 721cbf2f23e41b84991e714d3e6337cf, type: 3}
+  - key: SFX/sfx_invalid
+    clip: {fileID: 8300000, guid: 14e5280248812e049ad839a89ad7c433, type: 3}
+  - key: SFX/sfx_place
+    clip: {fileID: 8300000, guid: 7ca5bb5b41cb06549a00a7b323040f28, type: 3}
+  - key: SFX/sfx_power_off
+    clip: {fileID: 8300000, guid: 0a8fe4fad2cc6ae48a363c3536891a57, type: 3}
+  - key: SFX/sfx_power_on
+    clip: {fileID: 8300000, guid: 50a5ba086f9e460489c1aec746466809, type: 3}
+  - key: SFX/sfx_redo
+    clip: {fileID: 8300000, guid: 6e6cf5627db0d794586b10f1be9da93c, type: 3}
+  - key: SFX/sfx_remove
+    clip: {fileID: 8300000, guid: a4cef8c6cd86b1c41ac8b892f0c8b704, type: 3}
+  - key: SFX/sfx_reset
+    clip: {fileID: 8300000, guid: 47c2fe66caadfdf40883668d93d4ffa4, type: 3}
+  - key: SFX/sfx_solved
+    clip: {fileID: 8300000, guid: 5e8ded0a60ab63a4db4bccd3f0326e07, type: 3}
+  - key: SFX/sfx_town_restored
+    clip: {fileID: 8300000, guid: ac02ff8791b00bb4e8390fe032f13271, type: 3}
+  - key: SFX/sfx_ui_back
+    clip: {fileID: 8300000, guid: 1d7f04dd2613bb241a36bc4b946e4bf7, type: 3}
+  - key: SFX/sfx_ui_click
+    clip: {fileID: 8300000, guid: 6d5939e39851e5a41ab89057a9753a2e, type: 3}
+  - key: SFX/sfx_undo
+    clip: {fileID: 8300000, guid: fcedd415f3b384b4e9fac0d64fd785e6, type: 3}
+  - key: SFX/sfx_upgrade
+    clip: {fileID: 8300000, guid: 31aa571c59db6f94c833aee706ce17dd, type: 3}
+  - key: SFX/sfx_water_arrives
+    clip: {fileID: 8300000, guid: e8dba58bf30afc4439a3930aa1218409, type: 3}
