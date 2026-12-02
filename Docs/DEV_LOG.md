@@ -29,3 +29,11 @@ Started: 2026-12-02
 - Learned: a culvert is never stored (`HasCulvert` = road layer and utility layer both set). Remaining budget is always budget − Used(), so undo and reset can't desync the counts. Core uses MiniJson because it has no UnityEngine reference.
 - Unresolved: nothing.
 - Tomorrow: Day 3 — placement rules, upgrades and undo.
+
+## Design change — the city world (2026-12-03)
+- Decision: instead of a small board floating in an empty background with a card-grid level menu, the game becomes **one full-screen isometric town**. Districts are neighbourhoods you pan and zoom to, enter, solve, and watch come back to life.
+- Why: the reference build feels like a puzzle list, not a place, and looks too much like my previous game (Little Helpers).
+- Scope: presentation only. Rules core, levels.json and the golden tests are untouched.
+- Plan: small prep on Day 4, Town v1 on Day 11, new days C1–C3 (plus optional C4), solve sequence and ambience on Day 13. New Gate GC, with the card-grid map kept as a fallback.
+- Key technical risk found: `Iso.Order` overflows Unity's 16-bit sorting order past row + col ≈ 49, so each district needs its own SortingGroup.
+- Full write-up: [Docs/Design/CITY_WORLD.md](Design/CITY_WORLD.md).
