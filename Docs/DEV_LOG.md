@@ -37,3 +37,19 @@ Started: 2026-12-02
 - Plan: small prep on Day 4, Town v1 on Day 11, new days C1–C3 (plus optional C4), solve sequence and ambience on Day 13. New Gate GC, with the card-grid map kept as a fallback.
 - Key technical risk found: `Iso.Order` overflows Unity's 16-bit sorting order past row + col ≈ 49, so each district needs its own SortingGroup.
 - Full write-up: [Docs/Design/CITY_WORLD.md](Design/CITY_WORLD.md).
+
+## Day 3 — Placement rules, upgrades and undo
+- Works: PL01–PL13 (8 test methods; PL07_08_09 and PL11_12 cover several QA cases each) and UR07_InvalidSaveStartsFresh pass.
+- Failed a test on purpose: moved the `NotPlaceable` check (rock / fixed building) below the road `WrongTerrain` check in `PlacementValidator.Check`. Two tests went red:
+  - `PL01_RoadOnRock` — Expected: NotPlaceable, But was: WrongTerrain
+  - `PL10_AnyPieceOnFixedObject` — Expected: NotPlaceable, But was: WrongTerrain
+
+  Why: rock is not land, so the road branch refused it with the wrong reason before reaching the rock check. The order of the checks *is* the behaviour: the player must see the most basic reason first. Restored with `git restore`; all 22 EditMode tests pass again (run outside the editor with Unity's bundled .NET 6 runtime and a small reflection runner).
+- Answer to "How do you know your tests test anything?": I broke the rule order and the tests caught it, with a message naming the exact difference.
+- Learned:
+  - The validator is a pure function that returns the first failing rule in a fixed order.
+  - Upgrades (road → ramp, pipe → pump) are one command, so one undo reverts them.
+  - Undo and redo replay stored before/after states and never re-run the validator, so an undo can never be refused.
+  - The budget is never decremented; it is always computed from the cells.
+- Unresolved: nothing.
+- Tomorrow: Day 4 — the board on screen: scene, sorting, picking, ghost (Gate G1). Includes the small city-world prep: BoardView under a parent transform.
