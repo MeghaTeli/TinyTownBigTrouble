@@ -1,6 +1,6 @@
 # Design change: the city world
 
-Status: **Accepted** — 2026-12-03
+Status: **Superseded** on 2026-12-03 by [SURVEY_PLAN_BUILD.md](SURVEY_PLAN_BUILD.md). Kept for its draw-order and performance notes.
 Affects: Day 4 (small prep), Day 11, Day 13, plus 3–4 new "City" days.
 Does **not** affect: the rules core (`Scripts/Core`), `levels.json`, the golden tests, any puzzle rule.
 

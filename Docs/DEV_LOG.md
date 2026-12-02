@@ -155,3 +155,12 @@ Started: 2026-12-02
   - Hints: steps 1 and 2 are the rule and clue text from levels.json. Step 3 scores every baked layout by how many of its pieces I already have, picks the best, and places one missing piece that `PlacementValidator` accepts right now, as a normal command labelled "hint", so Ctrl+Z removes it. A hint can never be wrong because it always comes from a verified layout.
 - Unresolved: E1 hand run for Gate G3.
 - Tomorrow: Day 10 — tutorials T1–T3 playable end to end, HUD complete.
+
+## Design change — Survey, Plan, Build (2026-12-03)
+- Decision: the player is in the town. A foreman drives a van through one continuous storm-hit town, arrives at a broken site, plans the fix as a blueprint (the existing puzzle, instant, free undo), then watches a crew build it piece by piece before the place comes alive.
+- Why: even with the city world, every district still played as a floating square board (B10 shows it). It felt like my previous game, Little Helpers: Workshop Rescue. I want travelling and building to feel slow and lived-in, without making puzzle mistakes expensive.
+- Key idea: thinking is instant, doing takes time. Build only runs on a plan that already works, can be sped up or skipped, and builds in network order (roads, then pipes in `FlowFrom` order, then cables in `LiveFrom` order).
+- Scope: rules core, levels.json and the tests are untouched. New pure-C# `TownData`, `Pathfinder` and `BuildPlanner` (with tests); new town rendering, actors, crew and a mode state machine.
+- Art gap: the packs have no characters or vehicles. I'm collecting packs (worker, van, truck, construction props, storm damage, town fill); the code is built with placeholders first.
+- Plan: seven new World days W1–W7 and Gate GW replace kit Days 10–11 and the city-world days. Kit Days 12–15 follow.
+- Full write-up: [Docs/Design/SURVEY_PLAN_BUILD.md](Design/SURVEY_PLAN_BUILD.md). It supersedes [CITY_WORLD.md](Design/CITY_WORLD.md).
