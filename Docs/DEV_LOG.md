@@ -127,6 +127,20 @@ Started: 2026-12-02
   - Power runs before water, so water is a simple function of the powered set: lift = 1 at a powered pump, 0 everywhere else.
   - Implicit demand: every pump must be powered, even though no level lists it. `UnpoweredPumps` adds one report line per dead pump, and `Solved` needs all verdicts true *and* that list empty. Without it, a pump would be a free lift.
   - Isolation: a cable never carries water and a pipe never carries power.
-- M3 "Lift and Haul": one cable must feed both my pump and the fixed pump P, crossing the river on the only bridge. Greedy-trap note: (to add).
+- M3 "Lift and Haul": one cable must feed both my pump and the fixed pump P, crossing the river on the only bridge. Attempt skipped for now; the greedy-trap note is still to write.
 - Unresolved: nothing.
 - Tomorrow: Day 8 — bridges, ramps and culverts on screen (Gate G2).
+
+## Day 8 — Bridges, ramps, culverts on screen (Gate G2)
+- Works:
+  - Road autotiling on T1: a T of roads around (2,2) shows a T-junction with dead-end arms; removing (2,1) turns the centre into a straight N–S road. (T1 has no room for a full crossroads: rock sits east of every open spot.)
+  - Replayed T1, T2, T3 and M1 by hand from their baked layouts; all four solve.
+  - M1 "Shared Corridor": three bridges with pipes on them at (1,2), (2,2), (3,2), so three culverts, spent automatically (toolbar counter "auto" goes 3 → 0). The road climbs (3,3) → (3,4) → (3,5) with two ramps.
+- **Gate G2 passed.** Test Runner → EditMode → Run All: 22/22 green in 0.71 s. Unity console clean during the replays. Tagged `gate-g2`.
+- How the pictures are chosen, in my own words:
+  - `RoadMask` adds N, E, S, W for each neighbour that has a road layer and is within one level; the string ("", "NS", "NESW", …) names one of 16 road sprites.
+  - `RampDir` points the ramp at a neighbour one level higher, preferring one that already has road, so the chevrons always point uphill. Slope and chevrons are two signals for the same thing.
+  - Bridge deck NS / EW / X comes from the same mask; rails go on the sides with no road. Back rails draw before the pipe and front rails after it, so a pipe passes through the bridge.
+  - Culverts are never placed, only shown on cells with both a road layer and a utility layer. The toolbar only counts them down, which teaches that sharing a cell costs something.
+- Unresolved: nothing.
+- Tomorrow: Day 9 — Report undo redo reset hints Gate G3.
