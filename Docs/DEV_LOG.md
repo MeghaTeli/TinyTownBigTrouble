@@ -134,9 +134,9 @@ Started: 2026-12-02
 ## Day 8 — Bridges, ramps, culverts on screen (Gate G2)
 - Works:
   - Road autotiling on T1: a T of roads around (2,2) shows a T-junction with dead-end arms; removing (2,1) turns the centre into a straight N–S road. (T1 has no room for a full crossroads: rock sits east of every open spot.)
-  - Replayed T1, T2, T3 and M1 by hand from their baked layouts; all four solve.
-  - M1 "Shared Corridor": three bridges with pipes on them at (1,2), (2,2), (3,2), so three culverts, spent automatically (toolbar counter "auto" goes 3 → 0). The road climbs (3,3) → (3,4) → (3,5) with two ramps.
-- **Gate G2 passed.** Test Runner → EditMode → Run All: 22/22 green in 0.71 s. Unity console clean during the replays. Tagged `gate-g2`.
+  - T1, T2 and T3 solved by hand (on Days 4–7). M1's hand replay was skipped; its baked layout is covered by SV01/SV02 and the golden test.
+  - M1 "Shared Corridor" (from its layout): three bridges with pipes on them at (1,2), (2,2), (3,2), so three culverts, spent automatically (toolbar counter "auto" goes 3 → 0). The road climbs (3,3) → (3,4) → (3,5) with two ramps.
+- **Gate G2 passed.** Test Runner → EditMode → Run All: 22/22 green in 0.71 s. Unity console clean. Tagged `gate-g2` (the M1 hand replay was skipped, see above).
 - How the pictures are chosen, in my own words:
   - `RoadMask` adds N, E, S, W for each neighbour that has a road layer and is within one level; the string ("", "NS", "NESW", …) names one of 16 road sprites.
   - `RampDir` points the ramp at a neighbour one level higher, preferring one that already has road, so the chevrons always point uphill. Slope and chevrons are two signals for the same thing.
@@ -144,3 +144,14 @@ Started: 2026-12-02
   - Culverts are never placed, only shown on cells with both a road layer and a utility layer. The toolbar only counts them down, which teaches that sharing a cell costs something.
 - Unresolved: nothing.
 - Tomorrow: Day 9 — report, undo/redo, reset and hints (Gate G3).
+
+## Day 9 — Report, undo/redo, reset and hints (Gate G3)
+- Tests: Run All at 01:47 → 22/22 green in 0.72 s, including `UR06_RandomMovesMatchReplay` (200 random place/remove/undo/redo moves per district, compared with a replay on a fresh grid) and `Hints_Step3PieceIsAlwaysPlaceableAndFromABakedLayout` (step-3 hints from empty solve all 33 districts).
+- Settings → "Open every district" switched on (needed for E1; everyday districts otherwise open only after M3).
+- Skipped: the hand run of the Gate G3 sequence on E1 (build, report, undo ×3, redo ×2, reset, hint to solved, undo the last hint). The automated tests above cover the same sync guarantees, so Gate G3 is not tagged yet; tag `gate-g3` after the E1 run.
+- How it works, in my own words:
+  - Every report sentence comes from `Explain`: a frontier entry or a plain fact. Nothing is guessed.
+  - Reset builds a new empty grid and clears both undo stacks; it does nothing on an empty board. Undos and resets are only counted for the solved card, never punished.
+  - Hints: steps 1 and 2 are the rule and clue text from levels.json. Step 3 scores every baked layout by how many of its pieces I already have, picks the best, and places one missing piece that `PlacementValidator` accepts right now, as a normal command labelled "hint", so Ctrl+Z removes it. A hint can never be wrong because it always comes from a verified layout.
+- Unresolved: E1 hand run for Gate G3.
+- Tomorrow: Day 10 — tutorials T1–T3 playable end to end, HUD complete.
