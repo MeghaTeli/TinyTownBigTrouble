@@ -116,3 +116,17 @@ Started: 2026-12-02
 - Checked: the old "\u2717 not found in font" warnings in Editor.log all came from play sessions before the Day 5 icon fix was compiled. The Day 6 sessions have no warnings or exceptions, and no ✓/✗ is left in any script, level, scene or asset.
 - Unresolved: nothing.
 - Tomorrow: Day 7 — power: cables, pumps and "every pump is powered".
+
+## Day 7 — Power, pumps and the "every pump is powered" rule
+- Works: T3 solved by hand: pipe (1,2), pump (1,3), pipe (1,4), cables (3,3) and (2,3) from the generator. The powered pump lifts water from (1,3) up to (1,4) and the clinic lights up.
+- Broke it on purpose: removed the cable at (2,3) → two red lines, "the pump at (1,3) has no power" and "Pump at (1,3) has no live cable beside it. Every pump must be powered." The pump lamp turns into a hollow ring. The power overlay (T) shows live cables amber and dead ones grey.
+- Tests: all 22 EditMode tests pass, including `SM13_14_PowerAndIsolation` and the golden test (roads, water and power all match the Python solver).
+- How power works, in my own words:
+  - A second BFS that ignores height. Seeds are cable cells touching the generator G. It spreads through cable cells only, and `LiveFrom` records each cell's parent (like `FlowFrom` for water).
+  - A pump (placed, or a fixed P) is powered if any of its four neighbours is live.
+  - Power runs before water, so water is a simple function of the powered set: lift = 1 at a powered pump, 0 everywhere else.
+  - Implicit demand: every pump must be powered, even though no level lists it. `UnpoweredPumps` adds one report line per dead pump, and `Solved` needs all verdicts true *and* that list empty. Without it, a pump would be a free lift.
+  - Isolation: a cable never carries water and a pipe never carries power.
+- M3 "Lift and Haul": one cable must feed both my pump and the fixed pump P, crossing the river on the only bridge. Greedy-trap note: (to add).
+- Unresolved: nothing.
+- Tomorrow: Day 8.
