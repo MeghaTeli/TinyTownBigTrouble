@@ -106,7 +106,7 @@ namespace TTBT.Game
         // ---------------- modal API (also used by MenuView) ----------------
         public RectTransform Modal(string title, string body, params (string label, System.Action fn, bool accent)[] buttons)
         {
-            _modalTitle.text = title; _modalText.text = body;
+            _modalTitle.text = title; _modalText.text = body; _modalText.gameObject.SetActive(!string.IsNullOrEmpty(body));
             for (int i = _modalBody.childCount - 1; i >= 1; i--) UiKit.Kill(_modalBody.GetChild(i).gameObject);
             UiKit.Clear(_modalBtns);
             foreach (var b in buttons) { var bb = b; UiKit.Button(_modalBtns, bb.label, () => { CloseModal(); bb.fn?.Invoke(); }, accent: bb.accent); }
@@ -190,10 +190,18 @@ namespace TTBT.Game
 
         public void ShowReport()
         {
-            var lines = string.Join("\n", S.Sim.Report.Select(r => (r.Met ? "<color=#7EB076>✓</color> " : "<color=#D0574B>✗</color> ") + r.Text));
             var used = S.Grid.Used(); var b = S.Level.Budget;
             var bud = string.Join(" · ", System.Enum.GetValues(typeof(Piece)).Cast<Piece>().Where(p => b[p] > 0).Select(p => $"{p} {used[p]}/{b[p]}"));
-            Modal("Simulation report", $"{lines}\n\n<color=#A9B0B8>Budget used: {bud}\nWet cells {S.Sim.Wet.Count} · live cables {S.Sim.Live.Count} · powered pumps {S.Sim.Powered.Count}. Same layout, same report, every time.</color>", ("Close", null, true));
+            var body = Modal("Simulation report", "", ("Close", null, true));
+            // One row per demand with the same check/cross icons as the Demands panel.
+            // (The game fonts have no tick/cross glyphs (U+2713, U+2717), so text symbols would render as empty boxes.)
+            foreach (var r in S.Sim.Report)
+            {
+                var row = UiKit.Stretch(body, "Line"); UiKit.Layout<HorizontalLayoutGroup>(row, 10, new RectOffset(0, 0, 2, 2));
+                UiKit.Le(UiKit.Img(row, "State", r.Met ? "../UI/Icons/btn_check" : "../UI/Icons/btn_cross"), 26, 26);
+                UiKit.Le(UiKit.Text(row, r.Text, 20, UiKit.Body, new Color32(214, 210, 200, 255)), -1, -1, 1);
+            }
+            UiKit.Text(body, $"\nBudget used: {bud}\nWet cells {S.Sim.Wet.Count} · live cables {S.Sim.Live.Count} · powered pumps {S.Sim.Powered.Count}. Same layout, same report, every time.", 20, UiKit.Body, new Color32(169, 176, 184, 255));
         }
 
         void OnSolved()
@@ -207,7 +215,7 @@ namespace TTBT.Game
             {
                 var btns = new List<(string, System.Action, bool)> { ("Stay here", null, false), ("District map", () => Menus.ShowSelect(), false) };
                 if (next != null) btns.Add(("Next: " + next.Name, () => S.Load(next), true));
-                Modal($"<color=#7EB076>✓</color> {lv.Name} is running again", "Every demand holds at once, inside the budget.\n\n" + stats + "\n\n" + solver, btns.ToArray());
+                Modal($"<color=#7EB076>{lv.Name}</color> is running again","Every demand holds at once, inside the budget.\n\n" + stats + "\n\n" + solver, btns.ToArray());
             };
         }
         System.Action _pending; void Delayed() => _pending?.Invoke();

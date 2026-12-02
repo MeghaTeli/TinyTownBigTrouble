@@ -84,3 +84,22 @@ Started: 2026-12-02
 - Projection: x = (col − row)·0.5, y = −(col + row)·0.25 + height·0.125. Sorting: `Iso.Order = ((row + col)·32 + row)·20 + layer`, so nearer cells draw later. Picking tests each cell's top diamond at its own height, and the largest row + col wins.
 - Unresolved: nothing.
 - Tomorrow: Day 5 — road network and the golden tests.
+
+## Day 5 — Road network and the golden tests
+- Works: `SM01_to_06_RoadHeights` and `Golden_AllCasesMatchPythonReference` pass. All 22 EditMode tests are green: 9,939 layouts match the independent Python solver for verdicts, solved flag, wet cells and live cells.
+- Seen in the game on T1:
+  - roads (1,2)–(1,5) only → "no road touches the Market."
+  - full route but no ramp on (1,4) → "road at (1,4) and (1,5) differ by 1 level; the lower cell (1,4) needs a ramp."
+  - ramp placed on (1,4) (an upgrade, no extra road) → solved: 7/8 pieces, 0:22, 0 undos, 0 hints. Buildings fade to colour and the rain eases.
+- Learned: `Explain` checks in order: road touches A? → road touches B? → first frontier entry next to A's network → "not joined". That's why the ramp message only appears once both ends have road.
+- Union-find, in my own words:
+  - Every road cell starts as its own set. Each cell looks only east and south, so every pair is checked once.
+  - Neighbours join if same height, or 1 apart with a ramp on the lower cell; otherwise a frontier entry (NoRamp / HeightGap) is recorded for the explanation.
+  - A road demand holds if any cell touching B has the same root as a cell touching A.
+  - `Find` uses path halving; the keys are copied with `ToList()` first because `Find` rewrites `RoadParent`.
+- Bug found and fixed: the Report showed an empty box "□" instead of the cross. Unity warned: "The character with Unicode value ✗ was not found in the [AtkinsonHyperlegible-Regular SDF] font asset".
+  - Checked all three game fonts with fontTools: none has U+2713 (✓) or U+2717 (✗).
+  - Fix: the Report now builds one row per demand with the same `btn_check` / `btn_cross` icons as the Demands panel. The solved card title shows the district name in green instead of a tick. No missing glyphs remain in the code.
+- Confirmed: the solved card's timer works (0:22). The kit screenshot showing 0:00 was just how it was captured.
+- Unresolved: nothing.
+- Tomorrow: Day 6 — water: the downhill rule.
