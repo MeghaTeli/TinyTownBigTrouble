@@ -177,3 +177,14 @@ Started: 2026-12-02
 - Checks: all four assemblies compile (Unity console clean after restart); 27/27 tests in the offline runner, including 5 new town tests.
 - Not yet checked in Play: how the town, sorting, lights and weather look. The Mixamo files have not been downloaded yet, so no actor sprites have been rendered.
 - Next: W2 — the foreman walks to each piece as it is placed.
+
+## W2 (part one) — The foreman builds in front of you (2026-12-03)
+- Built:
+  - `Pathfinder` (pure C#): A* over town cells. The caller decides which steps are allowed, so walkers now and vans later use the same search.
+  - `TownWalk`: where people on foot can go. That is grass, streets and debris, land inside districts, and a river cell only where a bridge has been placed. Houses, shops, the depot, crates, rock and district buildings block, and one step can climb or drop only one level.
+  - `Foreman`: every piece you place or remove (hints too) becomes a job. He walks there from the district's park spot and does a short build action next to the piece. The rules have already changed, so the puzzle never waits. Up to 3 jobs queue; past that the oldest is dropped, and he hurries when several are waiting.
+  - Art: he uses the Mixamo frames from TTBT → 7 (`Actors/Foreman/walking|idle|hammering_<dir>_<ff>`) as soon as they exist. Until then he is a stand-in figure drawn in code (hard hat, hi-vis vest, hammer). Scenes built before today get him added automatically when Play starts.
+  - `GameSession.Worked` event (cell, removed); `TTBTAssets.TrySprite` (no warning for missing optional art); `Layer.Actor`.
+- Checks: all four assemblies compile; 35/35 tests in the offline runner, with 8 new: shortest route against a BFS on 200 random maps, the one-level climb rule, no route, the foreman reaching every land cell of T1 from its park, river only with a bridge, and stepping off an undone bridge.
+- Not yet checked in Play.
+- Next: W2 part two — the van. Click-to-move by street, camera follow, site markers, and arriving at a site.

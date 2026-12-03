@@ -27,10 +27,19 @@ namespace TTBT.Game
 
         public Sprite Sprite(string key)
         {
-            if (_s == null) { _s = new Dictionary<string, Sprite>(); foreach (var e in sprites) _s[e.key] = e.sprite; }
+            IndexSprites();
             if (_s.TryGetValue(key, out var sp)) return sp;
             Debug.LogWarning($"[TTBT] Missing sprite '{key}'. Run TTBT > Rebuild Asset Library.");
             return _s[key] = null;
+        }
+
+        void IndexSprites() { if (_s == null) { _s = new Dictionary<string, Sprite>(); foreach (var e in sprites) _s[e.key] = e.sprite; } }
+
+        /// <summary>Like Sprite, but null without a warning (optional art such as actor frames).</summary>
+        public Sprite TrySprite(string key)
+        {
+            IndexSprites();
+            return _s.TryGetValue(key, out var sp) ? sp : null;
         }
 
         public AudioClip Clip(string key)
@@ -82,6 +91,6 @@ namespace TTBT.Game
 
     public static class Layer
     {
-        public const int Terrain = 0, Tint = 1, Road = 2, RailBack = 3, Pipe = 4, Culvert = 5, RailFront = 6, Wire = 7, Pole = 8, Pump = 9, Building = 10, BuildingLit = 11, Height = 12, Arrow = 13, Ghost = 14, GhostPiece = 15;
+        public const int Terrain = 0, Tint = 1, Road = 2, RailBack = 3, Pipe = 4, Culvert = 5, RailFront = 6, Wire = 7, Pole = 8, Pump = 9, Building = 10, BuildingLit = 11, Height = 12, Arrow = 13, Ghost = 14, GhostPiece = 15, Actor = 17;
     }
 }

@@ -35,6 +35,8 @@ namespace TTBT.Game
         public event Action<string> Toast;
         public event Action<string> Sfx;              // AudioDirector listens
         public event Action<Cell> HintFlash;
+        /// <summary>A piece was placed (false) or removed (true) at this district cell by the player or a hint. The foreman walks there.</summary>
+        public event Action<Cell, bool> Worked;
 
         string SavePath => Path.Combine(Application.persistentDataPath, "ttbt_save.json");
 
@@ -97,14 +99,14 @@ namespace TTBT.Game
             var p = PlacementValidator.Check(Grid, c, Tool);
             if (!p.Ok) { Sfx?.Invoke("SFX/sfx_invalid"); Toast?.Invoke(PlacementValidator.Sentence(p, Tool)); return; }
             History.Do(Grid, Command.Single(c, Grid.Get(c), p.After, Tool.ToString()));
-            Placements++; Sfx?.Invoke(p.IsUpgrade ? "SFX/sfx_upgrade" : "SFX/sfx_place"); Resimulate();
+            Placements++; Sfx?.Invoke(p.IsUpgrade ? "SFX/sfx_upgrade" : "SFX/sfx_place"); Worked?.Invoke(c, false); Resimulate();
         }
 
         public void RemoveAt(Cell c)
         {
             if (!PlacementValidator.Removal(Grid, c, out var after, out _)) return;
             History.Do(Grid, Command.Single(c, Grid.Get(c), after, "remove"));
-            Placements++; Sfx?.Invoke("SFX/sfx_remove"); Resimulate();
+            Placements++; Sfx?.Invoke("SFX/sfx_remove"); Worked?.Invoke(c, true); Resimulate();
         }
 
         public void Undo() { if (History.Undo(Grid)) { Undos++; Sfx?.Invoke("SFX/sfx_undo"); Resimulate(); } }
@@ -131,7 +133,7 @@ namespace TTBT.Game
                     var hp = h.Value; var p = PlacementValidator.Check(Grid, hp.Cell, hp.Piece);
                     History.Do(Grid, Command.Single(hp.Cell, Grid.Get(hp.Cell), p.After, "hint")); // QA UR-09: undo removes it
                     HintText = $"<b>Piece.</b> {hp.Piece} at {hp.Cell} is part of a verified layout. Placed for you; undo removes it.";
-                    HintFlash?.Invoke(hp.Cell); Resimulate();
+                    HintFlash?.Invoke(hp.Cell); Worked?.Invoke(hp.Cell, false); Resimulate();
                 }
             }
             Sfx?.Invoke("SFX/sfx_hint"); Simulated?.Invoke();

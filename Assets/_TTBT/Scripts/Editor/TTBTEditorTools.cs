@@ -151,6 +151,7 @@ namespace TTBT.EditorTools
             var menus = new GameObject("Menus").AddComponent<MenuView>(); menus.transform.SetParent(game.transform);
             var env = new GameObject("Environment").AddComponent<EnvironmentDirector>(); env.transform.SetParent(game.transform); env.Cam = cam; env.Board = board;
             var fx = new GameObject("ReactionFX").AddComponent<ReactionFX>(); fx.transform.SetParent(game.transform); fx.Board = board;
+            var foreman = new GameObject("Foreman").AddComponent<Foreman>(); foreman.transform.SetParent(game.transform); foreman.Board = board;
             var input = game.AddComponent<PlacementController>();
             input.Board = board; input.Hud = hud; input.Cam = cam;
             hud.Board = board; hud.Menus = menus; hud.Rig = rig;
