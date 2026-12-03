@@ -15,7 +15,7 @@ namespace TTBT.Game
 
         void Update()
         {
-            if (!InputEnabled || S.Level == null || Mouse.current == null) { Board.SetGhost(null, default, S.Tool); Hud?.SetTooltip(null, false, Vector2.zero); return; }
+            if (!InputEnabled || S.Level == null || Mouse.current == null || ModeController.Travelling) { Board.SetGhost(null, default, S.Tool); Hud?.SetTooltip(null, false, Vector2.zero); return; }
             var kb = Keyboard.current; bool ctrl = kb != null && (kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed || kb.leftCommandKey.isPressed);
             if (kb != null && !Hud.ModalOpen)
             {
@@ -31,7 +31,13 @@ namespace TTBT.Game
                 else if (kb.eKey.wasPressedThisFrame) Hud.ToggleOverlay("water");
                 else if (kb.tKey.wasPressedThisFrame) Hud.ToggleOverlay("power");
             }
-            if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (Hud.ModalOpen) Hud.CloseModal(); else Hud.Menus.ShowSelect(); return; }
+            if (kb != null && kb.escapeKey.wasPressedThisFrame)
+            {
+                if (Hud.ModalOpen) Hud.CloseModal();
+                else if (ModeController.I && ModeController.I.CanTravel) ModeController.I.ToTravel();   // back into the van
+                else Hud.Menus.ShowSelect();
+                return;
+            }
 
             bool overUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
             Vector2 screen = Mouse.current.position.ReadValue();

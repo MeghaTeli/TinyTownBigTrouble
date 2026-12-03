@@ -153,5 +153,60 @@ namespace TTBT.Tests
             var p = walk.RouteToWork(river, TownCell(t1, 3, 2));
             Assert.IsNotNull(p); Assert.AreEqual(river, p[0]);
         }
+    
+        // ---- vans ----
+
+        [Test]
+        public void Drive_EveryParkCanBeReachedFromTheDepotOnStreets()
+        {
+            var town = TownData.FromJson(File.ReadAllText(Path.Combine(Application.dataPath, "_TTBT/Levels/town.json"))); town.Bind(Levels);
+            var drive = new TownDrive(town, Levels);
+            var depot = new Cell(town.DepotRow, town.DepotCol);
+            foreach (var s in town.Sites)
+            {
+                var p = drive.Route(depot, new Cell(s.ParkRow, s.ParkCol));
+                Assert.IsNotNull(p, $"{s.Id}: no drive from the depot");
+                AssertLegal(p, drive.CanStep);
+                foreach (var c in p.Skip(1)) Assert.AreEqual(TownTile.Street, town.Tile(c.Row, c.Col), $"{s.Id}: {c} is not a street");
+            }
+        }
+
+        /// <summary>A 9 x 12 town with T1 at (1,1) and a side street (5,3)-(6,3) that touches T1's bottom row at (4,3), local (3,2).</summary>
+        static (TownDrive drive, LevelData lv) SideStreetTown()
+        {
+            var g = Enumerable.Range(0, 9).Select(_ => Enumerable.Repeat('g', 12).ToArray()).ToArray();
+            for (int c = 0; c <= 10; c++) g[7][c] = 's';
+            g[7][11] = 'D'; g[5][3] = 's'; g[6][3] = 's';
+            var rows = string.Join(",", g.Select(x => "\"" + new string(x) + "\""));
+            var town = TownData.FromJson("{\"depot\":[7,11],\"sites\":[{\"id\":\"T1\",\"origin\":[1,1],\"park\":[7,4],\"chapter\":1}],\"rows\":[" + rows + "]}");
+            town.Bind(Levels);
+            var lv = Levels.First(l => l.Id == "T1");
+            return (new TownDrive(town, Levels) { ActiveSite = town.Site("T1"), ActiveGrid = new GridModel(lv) }, lv);
+        }
+
+        [Test]
+        public void Drive_ABuiltRoadOpensARoute()
+        {
+            var (drive, lv) = SideStreetTown();
+            var depot = new Cell(7, 11); var inside = new Cell(4, 3);
+            Assert.AreEqual(0, lv.HeightOf(new Cell(3, 2)));
+            Assert.IsNull(drive.Route(depot, inside), "no road yet: vans stay out of the district");
+            drive.ActiveGrid.Set(new Cell(3, 2), new CellState(RoadKind.Road, Utility.None));
+            var p = drive.Route(depot, inside);
+            Assert.IsNotNull(p, "the built road is reachable from the street");
+            CollectionAssert.AreEqual(new[] { new Cell(6, 3), new Cell(5, 3), new Cell(4, 3) }, p.Skip(p.Count - 3).ToList());
+        }
+
+        [Test]
+        public void Drive_ClimbingNeedsARampOnTheLowerCell()
+        {
+            var (drive, lv) = SideStreetTown();
+            Assert.AreEqual(1, lv.HeightOf(new Cell(3, 1)));
+            drive.ActiveGrid.Set(new Cell(3, 2), new CellState(RoadKind.Road, Utility.None));
+            drive.ActiveGrid.Set(new Cell(3, 1), new CellState(RoadKind.Road, Utility.None));
+            Assert.IsNull(drive.Route(new Cell(7, 11), new Cell(4, 2)), "road to road one level up without a ramp");
+            drive.ActiveGrid.Set(new Cell(3, 2), new CellState(RoadKind.Ramp, Utility.None));
+            Assert.IsNotNull(drive.Route(new Cell(7, 11), new Cell(4, 2)), "a ramp on the lower cell lets the van climb");
+        }
     }
 }

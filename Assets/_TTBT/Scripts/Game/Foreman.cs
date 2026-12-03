@@ -18,6 +18,8 @@ namespace TTBT.Game
         public float WorkSeconds = 0.9f;
         public int MaxQueue = 3;
         public float FramesPerSecond = 12f;
+        /// <summary>True while travelling: the foreman rides in the van.</summary>
+        [System.NonSerialized] public bool Hidden;
 
         static readonly string[] Dirs = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };   // same as ActorSpriteRenderer
         static readonly string[] WorkClips = { "hammering", "digging", "working", "work" };
@@ -45,7 +47,8 @@ namespace TTBT.Game
         void OnEnable() { if (S) { S.LevelLoaded += OnLoaded; S.Worked += OnWorked; } }
         void OnDisable() { if (S) { S.LevelLoaded -= OnLoaded; S.Worked -= OnWorked; } }
 
-        bool Active => _root && _root.gameObject.activeSelf && _walk != null && _site != null;
+        bool _live;
+        bool Active => _live && _root && _walk != null && _site != null;
 
         void Make()
         {
@@ -66,8 +69,9 @@ namespace TTBT.Game
         {
             _frames.Clear();
             var town = TownView.Data; _site = S.Level != null ? TownView.SiteFor(S.Level.Id) : null;
-            if (town == null || _site == null || !Application.isPlaying) { if (_root) _root.gameObject.SetActive(false); return; }
-            Make(); _root.gameObject.SetActive(true);
+            _live = town != null && _site != null && Application.isPlaying;
+            if (!_live) { if (_root) _root.gameObject.SetActive(false); return; }
+            Make(); _root.gameObject.SetActive(!Hidden);
             if (_walkFor != town) { _walk = new TownWalk(town, S.Levels); _walkFor = town; }
             _walk.ActiveSite = _site; _walk.ActiveGrid = S.Grid;
             _jobs.Clear();
@@ -96,6 +100,8 @@ namespace TTBT.Game
         void Update()
         {
             if (!Active) return;
+            if (_root.gameObject.activeSelf == Hidden) _root.gameObject.SetActive(!Hidden);
+            if (Hidden) return;
             _walk.ActiveGrid = S.Grid;   // a reset makes a new grid
             float dt = Time.deltaTime; _modeT += dt;
             switch (_mode)

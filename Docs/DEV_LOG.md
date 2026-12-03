@@ -188,3 +188,18 @@ Started: 2026-12-02
 - Checks: all four assemblies compile; 35/35 tests in the offline runner, with 8 new: shortest route against a BFS on 200 random maps, the one-level climb rule, no route, the foreman reaching every land cell of T1 from its park, river only with a bridge, and stepping off an undone bridge.
 - Not yet checked in Play.
 - Next: W2 part two — the van. Click-to-move by street, camera follow, site markers, and arriving at a site.
+
+## W2 (part two) — The van (2026-12-03)
+- Built:
+  - `TownDrive` (pure C#): vans drive on town streets, the depot, and any road, ramp or bridge built in the active district. Built road uses the puzzle's height rule: the same level, or one level with a ramp on the lower cell. So a repaired district can open a new route.
+  - `Van`: drives a Pathfinder route cell by cell, with Shift for double speed. A new click while driving turns it from where it is, without a jump. It starts each district parked at its park cell. For now it is a stand-in box van drawn in code (white, orange stripe, amber roof light) in the four street directions.
+  - `ModeController` with two modes, Plan and Travel (W3 adds Survey, blueprints and the per-mode HUD):
+    - Plan is the puzzle as before. **Esc** gets back into the van.
+    - In Travel, the foreman rides in the van and puzzle input is off. Click a street to drive there, or click a district to drive to its park. **Enter** at a park starts planning there. **Esc** opens the district list.
+    - Arriving at another district's park loads it and starts planning; locked districts say so.
+  - Site markers show in Travel: a cone and a pulsing ring at each park. Orange is to fix, green is repaired, grey is locked.
+  - Camera: follows the van in Travel. Looking around (arrow keys, middle-drag) pauses that for 1.5 s, and F brings it back to the van.
+  - Scenes built before today get the van and modes added automatically when Play starts. TTBT → 3 builds them in.
+- Checks: all four assemblies compile, and Unity compiled part one with no errors. 38/38 tests in the offline runner, with 3 new: every park can be reached from the depot on streets, a built road opens a route, and climbing needs a ramp on the lower cell.
+- Not yet checked in Play.
+- Next: W3 — Survey and Plan in place (blueprint style, dimmed surroundings, per-mode HUD, a "Back to van" button).

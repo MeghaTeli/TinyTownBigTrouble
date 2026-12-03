@@ -128,4 +128,52 @@ namespace TTBT.Core
             return Height(work).HasValue ? Pathfinder.Find(Rows, Cols, from, work, c => c.Equals(work), Step) : null;
         }
     }
+    /// <summary>Where vans and trucks can drive (Docs/Design/SURVEY_PLAN_BUILD.md §5.1): town streets and the depot,
+    /// plus every road, ramp and bridge built in the active district. Built road uses the puzzle's own height rule
+    /// (same level, or one level with a ramp on the lower cell, as in Simulation), so a repaired district opens new routes.
+    /// Coordinates are town cells.</summary>
+    public sealed class TownDrive
+    {
+        readonly TownData _town; readonly Dictionary<string, LevelData> _levels = new Dictionary<string, LevelData>();
+        public TownSite ActiveSite; public GridModel ActiveGrid;
+
+        public TownDrive(TownData town, IEnumerable<LevelData> levels) { _town = town; foreach (var l in levels) _levels[l.Id] = l; }
+
+        public int Rows => _town.Height;
+        public int Cols => _town.Width;
+
+        RoadKind BuiltRoad(Cell t, out int height)
+        {
+            height = 0;
+            if (ActiveSite == null || ActiveGrid == null || !ActiveSite.ContainsInner(t.Row, t.Col) || !_levels.TryGetValue(ActiveSite.Id, out var lv)) return RoadKind.None;
+            var c = new Cell(t.Row - ActiveSite.OriginRow, t.Col - ActiveSite.OriginCol);
+            height = lv.HeightOf(c); return ActiveGrid.Get(c).Road;
+        }
+
+        /// <summary>Road height at a cell, or null when a van can't be there.</summary>
+        public int? Height(Cell t)
+        {
+            if (!_town.Inside(t.Row, t.Col)) return null;
+            if (_town.SiteAt(t.Row, t.Col) != null) return BuiltRoad(t, out var h) != RoadKind.None ? h : (int?)null;
+            var tile = _town.Tile(t.Row, t.Col);
+            return tile == TownTile.Street || tile == TownTile.Depot ? _town.GroundHeight(t.Row, t.Col) : (int?)null;
+        }
+
+        public bool CanStep(Cell a, Cell b)
+        {
+            var ha = Height(a); var hb = Height(b);
+            if (!ha.HasValue || !hb.HasValue) return false;
+            if (ha == hb) return true;
+            if (Math.Abs(ha.Value - hb.Value) != 1) return false;
+            var lo = ha < hb ? a : b;
+            return BuiltRoad(lo, out _) == RoadKind.Ramp;
+        }
+
+        /// <summary>Shortest drive, or null. A van left on road that was just removed may still drive off it.</summary>
+        public List<Cell> Route(Cell from, Cell to)
+        {
+            bool Step(Cell a, Cell b) => a.Equals(from) && !Height(from).HasValue ? Height(b).HasValue : CanStep(a, b);
+            return Height(to).HasValue ? Pathfinder.Find(Rows, Cols, from, to, c => c.Equals(to), Step) : null;
+        }
+    }
 }

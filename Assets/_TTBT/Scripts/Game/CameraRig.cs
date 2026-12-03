@@ -18,6 +18,9 @@ namespace TTBT.Game
         [Header("Look around (town)")]
         public float PanSpeed = 1.6f;          // screen heights per second
         public float MinSize = 1.2f, WheelStep = 0.12f;
+        [Header("Follow (travel)")]
+        public float TravelSize = 3.4f, FollowAfterLookSeconds = 1.5f;
+        Transform _follow; float _lastLook = -10f;
         int _w, _h; float _target, _vel, _maxSize = 12f; Vector3 _pos, _posVel; bool _dirty, _dragging; Vector2 _dragLast;
         void OnEnable() => GameSession.I.LevelLoaded += MarkDirty;
         void OnDisable() { if (GameSession.I) GameSession.I.LevelLoaded -= MarkDirty; }
@@ -49,6 +52,13 @@ namespace TTBT.Game
             else _maxSize = Mathf.Max(_target * 1.6f, MinSize);
         }
 
+        /// <summary>Follows a moving thing (the van) softly; looking around pauses it for a moment. Null stops following.</summary>
+        public void FollowTarget(Transform t)
+        {
+            _follow = t;
+            if (t) { UpdateMaxSize(Cam.aspect); _target = Mathf.Clamp(Mathf.Max(_target, TravelSize), MinSize, Mathf.Max(MinSize, _maxSize)); _lastLook = -10f; }
+        }
+
         bool CanLook => Application.isPlaying && !TitleMode && GameSession.I.Level != null && (!Town || Town.Active);
 
         void HandleInput()
@@ -58,8 +68,9 @@ namespace TTBT.Game
             if (kb != null)
             {
                 var dir = new Vector2((kb.rightArrowKey.isPressed ? 1 : 0) - (kb.leftArrowKey.isPressed ? 1 : 0), (kb.upArrowKey.isPressed ? 1 : 0) - (kb.downArrowKey.isPressed ? 1 : 0));
+                if (dir != Vector2.zero) _lastLook = Time.unscaledTime;
                 if (dir != Vector2.zero) _pos += (Vector3)(dir.normalized * PanSpeed * 2f * Cam.orthographicSize * dt);
-                if (kb.fKey.wasPressedThisFrame) { Fit(); return; }
+                if (kb.fKey.wasPressedThisFrame) { if (_follow) _lastLook = -10f; else Fit(); return; }   // F: back to the van, or frame the district
             }
             if (mouse == null) return;
             // middle-mouse drag: the ground follows the pointer
@@ -68,7 +79,7 @@ namespace TTBT.Game
             if (_dragging)
             {
                 var p = mouse.position.ReadValue(); float upp = 2f * Cam.orthographicSize / Screen.height;
-                _pos -= (Vector3)((p - _dragLast) * upp); _dragLast = p;
+                _pos -= (Vector3)((p - _dragLast) * upp); _dragLast = p; _lastLook = Time.unscaledTime;
                 Clamp(); Cam.transform.position = _pos; _posVel = Vector3.zero;
             }
             // wheel zoom towards the pointer
@@ -100,7 +111,12 @@ namespace TTBT.Game
             if (Screen.width != _w || Screen.height != _h) { _w = Screen.width; _h = Screen.height; Fit(true); }
             if (_dirty) { _dirty = false; Fit(); }
             if (_target <= 0) return;
-            if (CanLook) { HandleInput(); Clamp(); }
+            if (CanLook)
+            {
+                HandleInput();
+                if (_follow && !_dragging && Time.unscaledTime - _lastLook > FollowAfterLookSeconds) _pos = new Vector3(_follow.position.x, _follow.position.y, CamZ);
+                Clamp();
+            }
             Cam.orthographicSize = Mathf.SmoothDamp(Cam.orthographicSize, _target, ref _vel, 0.25f);
             if (!_dragging) Cam.transform.position = Vector3.SmoothDamp(Cam.transform.position, _pos, ref _posVel, 0.25f);
             // backdrop follows the storm (EnvironmentDirector paints the sky instead when it is in the scene)
