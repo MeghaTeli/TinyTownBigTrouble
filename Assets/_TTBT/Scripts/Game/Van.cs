@@ -27,7 +27,7 @@ namespace TTBT.Game
         TownData _for; TownSite _site; bool _placed, _live;
         List<Cell> _path; int _seg; float _segT; int _facing = 2;   // 0 N, 1 E, 2 S, 3 W (grid)
         Transform _root; SpriteRenderer _body;
-        static readonly Sprite[] _sprites = new Sprite[4];
+        static readonly Sprite[] _sprites = new Sprite[8];
 
         void OnEnable() { I = this; if (S) S.LevelLoaded += OnLoaded; }
         void OnDisable() { if (S) S.LevelLoaded -= OnLoaded; if (I == this) I = null; }
@@ -94,20 +94,22 @@ namespace TTBT.Game
             var p = Board ? Board.transform.TransformPoint(Vector3.Lerp(wa, wb, k)) : Vector3.Lerp(wa, wb, k);
             int order = Mathf.Max(Iso.Order(a.Row, a.Col, Layer.Actor), Iso.Order(b.Row, b.Col, Layer.Actor));
             _root.position = new Vector3(p.x, p.y, Iso.Depth(order));
-            _body.sprite = VanSprite(_facing);
+            _body.sprite = BoxSprite(_facing);
         }
 
         // ---- stand-in art: an isometric box van, drawn once per direction ----
 
-        static Sprite VanSprite(int dir)
+        /// <summary>The van (white, orange stripe) or the crew truck (orange, white stripe, a little bigger), facing a grid direction.</summary>
+        internal static Sprite BoxSprite(int dir, bool truck = false)
         {
-            if (_sprites[dir]) return _sprites[dir];
+            int slot = dir + (truck ? 4 : 0);
+            if (_sprites[slot]) return _sprites[slot];
             const int W = 80, H = 64; const float PPU = 100f;      // at 100 px per unit one cell step is (50, 25) px
             var o = new Vector2(40, 18);
             Vector2 north = new Vector2(50, 25), east = new Vector2(50, -25);
             Vector2 fwd = dir switch { 0 => north, 1 => east, 2 => -north, _ => -east };
             Vector2 side = dir % 2 == 0 ? east : north;
-            Vector2 hl = fwd * 0.36f, hw = side * 0.2f; var up = new Vector2(0, 22);
+            Vector2 hl = fwd * (truck ? 0.42f : 0.36f), hw = side * (truck ? 0.22f : 0.2f); var up = new Vector2(0, truck ? 25 : 22);
             Vector2 c0 = o + hl + hw, c1 = o + hl - hw, c2 = o - hl - hw, c3 = o - hl + hw;
             var px = new Color32[W * H];
 
@@ -115,7 +117,7 @@ namespace TTBT.Game
             var sh = new[] { c0 + hl * 0.1f + hw * 0.25f, c1 + hl * 0.1f - hw * 0.25f, c2 - hl * 0.1f - hw * 0.25f, c3 - hl * 0.1f + hw * 0.25f };
             Fill(px, W, H, sh, (x, y) => new Color32(0, 0, 0, 90));
 
-            Color32 body = new Color32(232, 232, 224, 255), stripe = new Color32(236, 120, 36, 255), skirt = new Color32(46, 46, 50, 255), glass = new Color32(64, 86, 106, 255);
+            Color32 body = truck ? new Color32(226, 128, 44, 255) : new Color32(232, 232, 224, 255), stripe = truck ? new Color32(240, 236, 226, 255) : new Color32(236, 120, 36, 255), skirt = new Color32(46, 46, 50, 255), glass = new Color32(64, 86, 106, 255);
             // side faces, back to front (higher on screen = further away)
             var faces = new List<(Vector2 a, Vector2 b, bool front)> { (c0, c1, true), (c1, c2, false), (c2, c3, false), (c3, c0, false) };
             faces.Sort((f, g) => ((g.a.y + g.b.y) * 0.5f).CompareTo((f.a.y + f.b.y) * 0.5f));
@@ -132,14 +134,14 @@ namespace TTBT.Game
                 });
             }
             var top = new[] { c0 + up, c1 + up, c2 + up, c3 + up };
-            Fill(px, W, H, top, (x, y) => new Color32(246, 246, 240, 255));
+            Fill(px, W, H, top, (x, y) => truck ? new Color32(240, 150, 66, 255) : new Color32(246, 246, 240, 255));
             // amber light bar on the roof, near the front
             var lb = o + up + hl * 0.55f;
             Fill(px, W, H, new[] { lb + hw * 0.6f + hl * 0.12f, lb - hw * 0.6f + hl * 0.12f, lb - hw * 0.6f - hl * 0.12f, lb + hw * 0.6f - hl * 0.12f }, (x, y) => new Color32(250, 170, 30, 255));
             Outline(px, W, H);
             var tex = new Texture2D(W, H, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, name = "Van stand-in" };
             tex.SetPixels32(px); tex.Apply(false, true);
-            return _sprites[dir] = Sprite.Create(tex, new Rect(0, 0, W, H), new Vector2(o.x / W, o.y / H), PPU);
+            return _sprites[slot] = Sprite.Create(tex, new Rect(0, 0, W, H), new Vector2(o.x / W, o.y / H), PPU);
         }
 
         static Color32 Shade(Color32 c, float k) => new Color32((byte)(c.r * k), (byte)(c.g * k), (byte)(c.b * k), c.a);

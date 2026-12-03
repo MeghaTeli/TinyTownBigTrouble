@@ -40,6 +40,13 @@ namespace TTBT.Game
         /// <summary>The district is repaired: solved, and built when building is needed.</summary>
         public bool Restored => Sim != null && Sim.Solved && (Built || !DeferSolve);
         public event Action BuiltEvent;
+        /// <summary>The crew is building (W4): the plan is locked and BuiltGrid holds the pieces finished so far.</summary>
+        public bool Building { get; private set; }
+        public GridModel BuiltGrid { get; private set; }
+        public SimResult BuiltSim { get; private set; }
+        /// <summary>What the town shows: while building, only the finished pieces carry water and power.</summary>
+        public SimResult ShownSim => Building ? BuiltSim : Sim;
+        public event Action BuildStarted;
 
         public event Action LevelLoaded, Simulated, Solved;
         public event Action<string> Toast;
@@ -77,7 +84,7 @@ namespace TTBT.Game
 
         public void Load(LevelData d)
         {
-            Level = d; Grid = new GridModel(d); History.Clear(); HintStep = 0; HintText = null; _solvedShown = false; Built = false;
+            Level = d; Grid = new GridModel(d); History.Clear(); HintStep = 0; HintText = null; _solvedShown = false; Built = false; Building = false; BuiltGrid = null; BuiltSim = null;
             DeferSolve = Application.isPlaying && ModeController.I && TownView.SiteFor(d.Id) != null;   // in the town: plan, then build
             Placements = Undos = Resets = HintsUsed = 0; _t0 = Time.realtimeSinceStartup;
             Tool = Pieces.Placeable.FirstOrDefault(p => d.Budget[p] > 0);
@@ -105,16 +112,36 @@ namespace TTBT.Game
 
         public Placement Preview(Cell c) => PlacementValidator.Check(Grid, c, Tool);
 
-        /// <summary>Builds the plan. Until W4's crew this is instant (the "Skip" of §5.3).</summary>
+        /// <summary>Starts building the plan (§5.3). CrewDirector runs the crew and calls BuildPiece for each finished job, then FinishBuild.
+        /// Without a crew in the scene the build finishes at once.</summary>
         public void Build()
         {
-            if (Built || Sim == null || !Sim.Solved) return;
-            Built = true; Sfx?.Invoke("SFX/sfx_place");
+            if (Built || Building || Sim == null || !Sim.Solved) return;
+            Building = true; BuiltGrid = new GridModel(Level); BuiltSim = Simulation.Run(BuiltGrid);
+            Sfx?.Invoke("SFX/sfx_place");
+            BuildStarted?.Invoke(); Simulated?.Invoke();
+            if (!CrewDirector.I) FinishBuild();
+        }
+
+        /// <summary>One crew job is done: that layer of that cell is now real.</summary>
+        public void BuildPiece(BuildJob job)
+        {
+            if (!Building) return;
+            BuiltGrid.Set(job.Cell, job.After); BuiltSim = Simulation.Run(BuiltGrid);
+            Simulated?.Invoke();
+        }
+
+        /// <summary>The last piece is done (or Skip): the district is repaired.</summary>
+        public void FinishBuild()
+        {
+            if (!Building) return;
+            Building = false; Built = true; BuiltGrid = null; BuiltSim = null;
+            Sfx?.Invoke("SFX/sfx_place");
             BuiltEvent?.Invoke(); Simulated?.Invoke();
             if (!_solvedShown) OnSolved();
         }
 
-        bool Locked() { if (!Built) return false; Toast?.Invoke("This district is built. Load it again from the district list to plan it anew."); return true; }
+        bool Locked() { if (!Built && !Building) return false; Toast?.Invoke("This district is built. Load it again from the district list to plan it anew."); return true; }
 
         public void PlaceAt(Cell c)
         {
@@ -133,8 +160,8 @@ namespace TTBT.Game
             Placements++; Sfx?.Invoke("SFX/sfx_remove"); Worked?.Invoke(c, true); Resimulate();
         }
 
-        public void Undo() { if (Built) return; if (History.Undo(Grid)) { Undos++; Sfx?.Invoke("SFX/sfx_undo"); Resimulate(); } }
-        public void Redo() { if (Built) return; if (History.Redo(Grid)) { Sfx?.Invoke("SFX/sfx_redo"); Resimulate(); } }
+        public void Undo() { if (Built || Building) return; if (History.Undo(Grid)) { Undos++; Sfx?.Invoke("SFX/sfx_undo"); Resimulate(); } }
+        public void Redo() { if (Built || Building) return; if (History.Redo(Grid)) { Sfx?.Invoke("SFX/sfx_redo"); Resimulate(); } }
 
         public void ResetDistrict()
         {
@@ -178,7 +205,7 @@ namespace TTBT.Game
         /// <summary>Title-screen backdrop: a finished district, no input, no saving.</summary>
         public void LoadBackdrop(LevelData d)
         {
-            Level = d; Grid = d.Solutions.Length > 0 ? GridModel.FromDrawing(d, d.Solutions[0]) : new GridModel(d); History.Clear(); _solvedShown = true; Built = true;
+            Level = d; Grid = d.Solutions.Length > 0 ? GridModel.FromDrawing(d, d.Solutions[0]) : new GridModel(d); History.Clear(); _solvedShown = true; Built = true; Building = false; BuiltGrid = null; BuiltSim = null;
             Sim = Simulation.Run(Grid); LevelLoaded?.Invoke(); Simulated?.Invoke();
         }
 
@@ -198,7 +225,9 @@ namespace TTBT.Game
             {
                 if (Sim == null || Level == null) return 0.85f;
                 if (Restored) return 0.05f;
-                float met = Sim.Verdicts.Count(v => v) / (float)Mathf.Max(1, Sim.Verdicts.Length);
+                // in the town a plan changes nothing outside; while building, the finished networks ease the storm
+                var shown = Building ? BuiltSim : DeferSolve ? null : Sim;
+                float met = shown == null ? 0f : shown.Verdicts.Count(v => v) / (float)Mathf.Max(1, shown.Verdicts.Length);
                 return 1f - met * 0.6f;
             }
         }

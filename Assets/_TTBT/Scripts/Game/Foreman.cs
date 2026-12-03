@@ -20,6 +20,15 @@ namespace TTBT.Game
         public float FramesPerSecond = 12f;
         /// <summary>True while travelling: the foreman rides in the van.</summary>
         [System.NonSerialized] public bool Hidden;
+        /// <summary>A crew worker (W4): takes jobs from CrewDirector instead of following your placements. Set before the object is enabled.</summary>
+        [System.NonSerialized] public bool IsWorker;
+        /// <summary>Crew speed (1x, 2x, 4x). Workers walk and work this much faster.</summary>
+        [System.NonSerialized] public float SpeedScale = 1f;
+        /// <summary>The foreman who follows your placements (not a crew worker).</summary>
+        public static Foreman Main { get; private set; }
+        Color32 _vest = new Color32(236, 116, 34, 255);
+
+        struct Job { public Cell Work; public float Seconds; public System.Action Done; }
 
         static readonly string[] Dirs = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };   // same as ActorSpriteRenderer
         static readonly string[] WorkClips = { "hammering", "digging", "working", "work" };
@@ -28,24 +37,43 @@ namespace TTBT.Game
         GameSession S => GameSession.I;
         TownWalk _walk; TownData _walkFor; TownSite _site; string _levelId;
         Cell _at; List<Cell> _path; int _seg; float _segT; Mode _mode; float _modeT;
-        readonly Queue<Cell> _jobs = new Queue<Cell>(); Cell _work;
+        readonly Queue<Job> _jobs = new Queue<Job>(); Cell _work; Job _job;
         int _facing = 4;   // S, towards the camera
         Transform _root; SpriteRenderer _body, _shadow, _tool;
         readonly Dictionary<string, Sprite[]> _frames = new Dictionary<string, Sprite[]>();
-        static Sprite _standIn, _shadowSprite, _toolSprite;
+        static readonly Dictionary<uint, Sprite> _standIns = new Dictionary<uint, Sprite>(); static Sprite _shadowSprite, _toolSprite;
 
         /// <summary>Scenes built before W2 have no foreman: add one next to the board.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void EnsureInScene()
         {
-            if (FindFirstObjectByType<Foreman>()) return;
+            if (Main || FindFirstObjectByType<Foreman>()) return;
             var board = FindFirstObjectByType<BoardView>(); if (!board) return;
             var f = new GameObject("Foreman").AddComponent<Foreman>(); f.transform.SetParent(board.transform.parent, false); f.Board = board;
             if (GameSession.I && GameSession.I.Level != null) f.OnLoaded();
         }
 
-        void OnEnable() { if (S) { S.LevelLoaded += OnLoaded; S.Worked += OnWorked; } }
-        void OnDisable() { if (S) { S.LevelLoaded -= OnLoaded; S.Worked -= OnWorked; } }
+        void OnEnable() { if (IsWorker) return; Main = this; if (S) { S.LevelLoaded += OnLoaded; S.Worked += OnWorked; } }
+        void OnDisable() { if (IsWorker) return; if (Main == this) Main = null; if (S) { S.LevelLoaded -= OnLoaded; S.Worked -= OnWorked; } }
+
+        /// <summary>Crew worker setup: stands at a town cell of this site, in a vest of its own colour.</summary>
+        public void StartAsWorker(TownSite site, Cell at, Color32 vest)
+        {
+            var town = TownView.Data; _site = site; _vest = vest;
+            _live = town != null && site != null; if (!_live) return;
+            Make(); _root.gameObject.SetActive(true);
+            _walk = new TownWalk(town, S.Levels) { ActiveSite = site, ActiveGrid = WalkGrid }; _walkFor = town;
+            _at = at; _facing = 4; _jobs.Clear(); SetMode(Mode.Idle); Place(_at, _at, 0f);
+        }
+
+        /// <summary>Walk next to a town cell, work there for some seconds (at 1x), then call done.</summary>
+        public void Assign(Cell work, float seconds, System.Action done) => _jobs.Enqueue(new Job { Work = work, Seconds = seconds, Done = done });
+
+        public bool Free => _mode == Mode.Idle && _jobs.Count == 0;
+        public Cell At => _at;
+
+        // a bridge the crew hasn't finished can't be walked on yet
+        GridModel WalkGrid => S.Building && S.BuiltGrid != null ? S.BuiltGrid : S.Grid;
 
         bool _live;
         bool Active => _live && _root && _walk != null && _site != null;
@@ -89,20 +117,20 @@ namespace TTBT.Game
         void OnWorked(Cell c, bool removed)
         {
             if (!Active) return;
-            _jobs.Enqueue(new Cell(c.Row + _site.OriginRow, c.Col + _site.OriginCol));
+            _jobs.Enqueue(new Job { Work = new Cell(c.Row + _site.OriginRow, c.Col + _site.OriginCol), Seconds = WorkSeconds });
             while (_jobs.Count > MaxQueue) _jobs.Dequeue();   // too far behind: skip the oldest
         }
 
         void SetMode(Mode m) { _mode = m; _modeT = 0; }
 
-        float Hurry => 1f + 0.6f * _jobs.Count;
+        float Hurry => IsWorker ? SpeedScale : 1f + 0.6f * _jobs.Count;
 
         void Update()
         {
             if (!Active) return;
             if (_root.gameObject.activeSelf == Hidden) _root.gameObject.SetActive(!Hidden);
             if (Hidden) return;
-            _walk.ActiveGrid = S.Grid;   // a reset makes a new grid
+            _walk.ActiveGrid = WalkGrid;   // a reset makes a new grid
             float dt = Time.deltaTime; _modeT += dt;
             switch (_mode)
             {
@@ -122,7 +150,7 @@ namespace TTBT.Game
                     break;
                 case Mode.Work:
                     Place(_at, _at, 0f);
-                    if (_modeT * Hurry >= WorkSeconds) SetMode(Mode.Idle);
+                    if (_modeT * Hurry >= _job.Seconds) { var done = _job.Done; SetMode(Mode.Idle); done?.Invoke(); }
                     break;
             }
             Animate();
@@ -130,7 +158,7 @@ namespace TTBT.Game
 
         void StartJob()
         {
-            _work = _jobs.Dequeue();
+            _job = _jobs.Dequeue(); _work = _job.Work;
             _path = _walk.RouteToWork(_at, _work);
             if (_path == null || _path.Count <= 1) { Face(_at, _work); SetMode(Mode.Work); return; }   // already there, or no way in: work from here
             _seg = 0; _segT = 0; SetMode(Mode.Walk);
@@ -193,7 +221,7 @@ namespace TTBT.Game
                 return;
             }
             // stand-in: one drawing, mirrored to face left or right, with a bob for walking and a hammer for work
-            _body.sprite = StandIn();
+            _body.sprite = StandIn(_vest);
             float screenX = _facing switch { 1 or 2 or 3 => 1f, 5 or 6 or 7 => -1f, _ => 0f };
             if (screenX != 0) _body.flipX = screenX < 0;
             float t = _modeT * Hurry; float lift = 0, squash = 1;
@@ -212,12 +240,13 @@ namespace TTBT.Game
 
         const float StandInPPU = 120f;
 
-        static Sprite StandIn()
+        static Sprite StandIn(Color32 vest)
         {
-            if (_standIn) return _standIn;
+            uint key = (uint)(vest.r << 16 | vest.g << 8 | vest.b);
+            if (_standIns.TryGetValue(key, out var cached) && cached) return cached;
             const int W = 32, H = 58;
             var px = new Color32[W * H];
-            Color32 boots = new Color32(58, 42, 32, 255), trousers = new Color32(52, 62, 84, 255), vest = new Color32(236, 116, 34, 255),
+            Color32 boots = new Color32(58, 42, 32, 255), trousers = new Color32(52, 62, 84, 255),
                     stripe = new Color32(236, 232, 150, 255), sleeve = new Color32(70, 84, 112, 255), skin = new Color32(214, 160, 120, 255),
                     hat = new Color32(246, 196, 40, 255), hatShade = new Color32(206, 150, 22, 255);
             void Rect(int x0, int y0, int x1, int y1, Color32 c) { for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) px[y * W + x] = c; }
@@ -242,7 +271,7 @@ namespace TTBT.Game
                     for (int d = 0; d < 4 && !edge; d++) { int nx = x + (d == 0 ? 1 : d == 1 ? -1 : 0), ny = y + (d == 2 ? 1 : d == 3 ? -1 : 0); edge = nx >= 0 && ny >= 0 && nx < W && ny < H && copy[ny * W + nx].a != 0; }
                     if (edge) px[y * W + x] = outline;
                 }
-            return _standIn = Make(px, W, H, new Vector2(0.5f, 2f / H), StandInPPU, "Foreman stand-in");
+            return _standIns[key] = Make(px, W, H, new Vector2(0.5f, 2f / H), StandInPPU, "Worker stand-in");
         }
 
         static Sprite ShadowSprite()

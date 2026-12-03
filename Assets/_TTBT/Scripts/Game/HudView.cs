@@ -14,7 +14,8 @@ namespace TTBT.Game
         Canvas _canvas; RectTransform _root, _demandList, _pieces, _tip, _toast, _modal, _modalBody, _modalBtns;
         TextMeshProUGUI _lvlId, _lvlName, _lvlTier, _hintText, _hintStep, _tipText, _toastText, _modalTitle, _modalText;
         Button _undo, _redo, _van, _build; TMP_Text _vanLabel, _buildLabel; RectTransform _demandsPanel, _toolbar;
-        ModeController.Mode _mode = ModeController.Mode.Plan; bool _inTown, _canPlanHere;
+        ModeController.Mode _mode = ModeController.Mode.Plan; bool _inTown, _canPlanHere, _building;
+        RectTransform _buildBar, _buildFill; TMP_Text _buildText; readonly Dictionary<float, Button> _speedBtns = new Dictionary<float, Button>();
         readonly Dictionary<string, Button> _ov = new Dictionary<string, Button>();
         readonly Dictionary<Piece, (Button b, TextMeshProUGUI n, Image bg)> _pieceBtns = new Dictionary<Piece, (Button, TextMeshProUGUI, Image)>();
         float _toastUntil;
@@ -32,7 +33,7 @@ namespace TTBT.Game
             _canvas = UiKit.MakeCanvas("HUD", 10); _canvas.transform.SetParent(transform, false); UiKit.TagPreview(_canvas.gameObject);
             _ov.Clear(); _pieceBtns.Clear();
             _root = UiKit.Stretch(_canvas.transform, "Root");
-            BuildTop(); BuildDemands(); BuildToolbar(); BuildTip(); BuildModal(_canvas.transform);
+            BuildTop(); BuildDemands(); BuildToolbar(); BuildBuildBar(); BuildTip(); BuildModal(_canvas.transform);
             Show(false);
         }
 
@@ -85,6 +86,23 @@ namespace TTBT.Game
             // Build: only when the plan works (every demand, every pump powered). Instant until W4's crew arrives.
             _build = UiKit.Button(t, "Build", () => S.Build(), accent: true, h: 56);
             _buildLabel = _build.GetComponentInChildren<TMP_Text>(); _build.gameObject.SetActive(false);
+        }
+
+        /// <summary>While the crew builds (§5.3): a slim progress bar, speed buttons and Skip, in place of the toolbar.</summary>
+        void BuildBuildBar()
+        {
+            var b = _buildBar = UiKit.Rect(_root, "BuildBar", new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 18), new Vector2(760, 84));
+            UiKit.PanelBg(b); UiKit.Layout<HorizontalLayoutGroup>(b, 12, new RectOffset(18, 18, 14, 14), TextAnchor.MiddleCenter);
+            var left = UiKit.Rect(b, "Progress", Vector2.zero, Vector2.zero, new Vector2(.5f, .5f), Vector2.zero, new Vector2(10, 56)); UiKit.Le(left, -1, 56, 1);
+            UiKit.Layout<VerticalLayoutGroup>(left, 6, new RectOffset(0, 0, 0, 0));
+            _buildText = UiKit.Text(left, "", 18, UiKit.Body, UiKit.Paper);
+            var track = UiKit.Rect(left, "Track", Vector2.zero, Vector2.zero, new Vector2(.5f, .5f), Vector2.zero, new Vector2(10, 10)); UiKit.Le(track, -1, 10, 1);
+            UiKit.Img(track, "Bg", null, new Color(1, 1, 1, .15f)); var bg = (RectTransform)track.GetChild(0); bg.anchorMin = Vector2.zero; bg.anchorMax = Vector2.one; bg.offsetMin = bg.offsetMax = Vector2.zero;
+            UiKit.Img(track, "Fill", null, UiKit.Ochre); _buildFill = (RectTransform)track.GetChild(1);
+            _buildFill.anchorMin = Vector2.zero; _buildFill.anchorMax = new Vector2(0, 1); _buildFill.offsetMin = _buildFill.offsetMax = Vector2.zero;
+            foreach (var sp in new[] { 1f, 2f, 4f }) { var s = sp; _speedBtns[s] = UiKit.Button(b, $"{s:0}x", () => { if (CrewDirector.I) CrewDirector.I.SetSpeed(s); }, h: 48, fontSize: 18); }
+            UiKit.Button(b, "Skip", () => { if (CrewDirector.I) CrewDirector.I.Skip(); }, accent: true, h: 48, fontSize: 18);
+            b.gameObject.SetActive(false);
         }
 
         void BuildTip()
@@ -202,17 +220,18 @@ namespace TTBT.Game
 
         /// <summary>Per-mode HUD (Docs/Design/SURVEY_PLAN_BUILD.md §5): Travel shows the top bar only (no puzzle panels),
         /// Survey shows nothing but the top bar while the camera settles, Plan shows everything plus Build and "‹ Van".</summary>
-        public void SetMode(ModeController.Mode mode, bool inTown, bool canPlanHere)
+        public void SetMode(ModeController.Mode mode, bool inTown, bool canPlanHere, bool building = false)
         {
-            if (mode == _mode && inTown == _inTown && canPlanHere == _canPlanHere) return;
-            _mode = mode; _inTown = inTown; _canPlanHere = canPlanHere;
-            bool plan = mode == ModeController.Mode.Plan;
-            if (_demandsPanel) _demandsPanel.gameObject.SetActive(plan);
-            if (_toolbar) _toolbar.gameObject.SetActive(plan);
+            if (mode == _mode && inTown == _inTown && canPlanHere == _canPlanHere && building == _building) return;
+            _mode = mode; _inTown = inTown; _canPlanHere = canPlanHere; _building = building;
+            bool plan = mode == ModeController.Mode.Plan, crew = building && CrewDirector.I;
+            if (_demandsPanel) _demandsPanel.gameObject.SetActive(plan && !crew);
+            if (_toolbar) _toolbar.gameObject.SetActive(plan && !crew);
+            if (_buildBar) _buildBar.gameObject.SetActive(plan && crew);
             foreach (var b in _ov.Values) b.gameObject.SetActive(plan);
             if (_van)
             {
-                _van.gameObject.SetActive(inTown && mode != ModeController.Mode.Survey);
+                _van.gameObject.SetActive(inTown && mode != ModeController.Mode.Survey && !building);
                 _vanLabel.text = mode == ModeController.Mode.Travel ? "Plan here" : "‹ Van";
                 _van.interactable = mode != ModeController.Mode.Travel || canPlanHere;
             }
@@ -226,6 +245,13 @@ namespace TTBT.Game
         {
             if (_toast && _toast.gameObject.activeSelf && Time.time > _toastUntil) _toast.gameObject.SetActive(false);
             if (_clock) _clock.text = EnvironmentDirector.I ? EnvironmentDirector.I.Label : "";
+            var crew = CrewDirector.I;
+            if (_buildBar && _buildBar.gameObject.activeSelf && crew)
+            {
+                _buildText.text = crew.Stage;
+                _buildFill.anchorMax = new Vector2(Mathf.Clamp01(crew.Progress), 1);
+                foreach (var kv in _speedBtns) kv.Value.image.sprite = TTBTAssets.I.Sprite(Mathf.Approximately(kv.Key, crew.Speed) ? "../UI/Panels/button_hover" : "../UI/Panels/button");
+            }
         }
 
         public void ShowReport()

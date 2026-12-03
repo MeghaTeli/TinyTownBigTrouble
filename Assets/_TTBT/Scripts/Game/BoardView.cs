@@ -31,7 +31,7 @@ namespace TTBT.Game
         [System.NonSerialized] public bool ShowGrid;
         bool _bp; float _gridA = -1f; static Sprite _gridSprite;
         static readonly Color BlueprintSprite = new Color(0.62f, 0.8f, 1f, 0.8f), BlueprintLine = new Color(0.55f, 0.78f, 1f);
-        Color Bp(Color c) => _bp ? new Color(Mathf.Lerp(c.r, BlueprintLine.r, 0.5f), Mathf.Lerp(c.g, BlueprintLine.g, 0.5f), Mathf.Lerp(c.b, BlueprintLine.b, 0.5f), 0.85f) : c;
+        Color Bp(Color c, bool solid = false) => _bp && !solid ? new Color(Mathf.Lerp(c.r, BlueprintLine.r, 0.5f), Mathf.Lerp(c.g, BlueprintLine.g, 0.5f), Mathf.Lerp(c.b, BlueprintLine.b, 0.5f), 0.85f) : c;
         GameSession S => GameSession.I;
         TTBTAssets A => TTBTAssets.I;
 
@@ -168,10 +168,12 @@ namespace TTBT.Game
         void Refresh()
         {
             if (!_root) return;
-            var lv = S.Level; var g = S.Grid; var sim = S.Sim;
+            var lv = S.Level; var g = S.Grid; var sim = S.ShownSim; var bg = S.Building ? S.BuiltGrid : null;
             foreach (var kv in _views)
             {
                 var c = kv.Key; var v = kv.Value; var st = g.Get(c); var u = g.UtilAt(c); char ch = lv.Char(c);
+                // while the crew builds, a finished layer is solid and the rest stays blueprint
+                bool roadSolid = bg != null && bg.Get(c).Road != RoadKind.None, utilSolid = bg != null && bg.Get(c).Util != Utility.None;
                 // tints (outline + colour, never colour alone)
                 string tint = null;
                 if (ShowPower && sim.Live.Contains(c)) tint = "Overlays/net_power";
@@ -203,23 +205,23 @@ namespace TTBT.Game
                     {
                         var a = Centre(c, 0.031f); var b = (a + Centre(n, 0.031f)) * 0.5f;
                         Line(v.PipeOuter[d], a, b); Line(v.PipeInner[d], a, b);
-                        v.PipeOuter[d].startColor = v.PipeOuter[d].endColor = Bp(wet ? PipeWetDark : PipeDryDark);
-                        v.PipeInner[d].startColor = v.PipeInner[d].endColor = Bp(wet ? PipeWet : PipeDry);
+                        v.PipeOuter[d].startColor = v.PipeOuter[d].endColor = Bp(wet ? PipeWetDark : PipeDryDark, utilSolid);
+                        v.PipeInner[d].startColor = v.PipeInner[d].endColor = Bp(wet ? PipeWet : PipeDry, utilSolid);
                     }
                     bool wj = isCable && (un == Utility.Cable || un == Utility.Pump || chn == 'G' || (lv.Kind(n) == CellKind.Object && lv.Demands.Any(x => x.Type == DemandType.Power && x.Target == chn)));
                     v.Wire[d].enabled = wj;
                     if (wj)
                     {
                         var a = Centre(c, 0.195f); var b = (a + Centre(n, un == Utility.Cable ? 0.195f : 0.12f)) * 0.5f;
-                        Line(v.Wire[d], a, b); v.Wire[d].startColor = v.Wire[d].endColor = Bp(live ? WireLive : WireDead);
+                        Line(v.Wire[d], a, b); v.Wire[d].startColor = v.Wire[d].endColor = Bp(live ? WireLive : WireDead, utilSolid);
                     }
                 }
                 v.Pump.sprite = u == Utility.Pump ? A.Sprite($"Pieces/Pump/{(ch == 'P' ? "fixedpump" : "pump")}_{(sim.Powered.Contains(c) ? "on" : "off")}") : null;
                 // blueprint: planned pieces in pale blue (the fixed pump belongs to the district, not the plan)
-                var pc = _bp ? BlueprintSprite : Color.white;
-                v.Road.color = v.Culvert.color = v.Hub.color = v.Pole.color = pc;
-                foreach (var rail in v.Rails) rail.color = pc;
-                v.Pump.color = ch == 'P' ? Color.white : pc;
+                var rc = _bp && !roadSolid ? BlueprintSprite : Color.white; var uc = _bp && !utilSolid ? BlueprintSprite : Color.white;
+                v.Road.color = rc; foreach (var rail in v.Rails) rail.color = rc;
+                v.Culvert.color = v.Hub.color = v.Pole.color = uc;
+                v.Pump.color = ch == 'P' ? Color.white : uc;
                 v.HeightChip.enabled = ShowHeights && (lv.Kind(c) == CellKind.Land || ch == 'R' || ch == 'P');
                 // flow arrows: drawn on the upstream cell pointing at this one
                 v.Arrow.sprite = null;
@@ -241,7 +243,8 @@ namespace TTBT.Game
         bool BuildingRestored(char letter)
         {
             bool any = false, ok = true; var lv = S.Level;
-            for (int i = 0; i < lv.Demands.Length; i++) if (lv.Demands[i].Involves(letter)) { any = true; ok &= S.Sim.Verdicts[i]; }
+            var sim = S.ShownSim;   // while building, a building lights when its finished network reaches it
+            for (int i = 0; i < lv.Demands.Length; i++) if (lv.Demands[i].Involves(letter)) { any = true; ok &= sim.Verdicts[i]; }
             return any && ok;
         }
 
@@ -253,7 +256,7 @@ namespace TTBT.Game
             foreach (var kv in _views)
             {
                 var v = kv.Value; if (!v.Lit) continue;
-                bool ok = BuildingRestored(S.Level.Char(kv.Key)) && (!S.DeferSolve || S.Built);   // in the town a plan lights nothing until it is built
+                bool ok = BuildingRestored(S.Level.Char(kv.Key)) && (!S.DeferSolve || S.Built || S.Building);   // in the town a plan lights nothing until it is built
                 if (ok && !v.WasOk) v.LitSince = Time.time; v.WasOk = ok;
                 v.RestoreT = Mathf.MoveTowards(v.RestoreT, ok ? 1 : 0, Time.deltaTime * 2.5f);
                 // a building coming back flickers on, like its power catching (not with Reduce motion)

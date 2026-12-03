@@ -19,8 +19,8 @@ namespace TTBT.Game
         bool[] _verdicts = new bool[0]; bool _skip = true;
         static Texture2D _dot;
 
-        void OnEnable() { S.LevelLoaded += OnLoaded; S.Simulated += OnSimulated; }
-        void OnDisable() { if (S) { S.LevelLoaded -= OnLoaded; S.Simulated -= OnSimulated; } }
+        void OnEnable() { S.LevelLoaded += OnLoaded; S.Simulated += OnSimulated; S.BuildStarted += OnLoaded; S.BuiltEvent += OnLoaded; }
+        void OnDisable() { if (S) { S.LevelLoaded -= OnLoaded; S.Simulated -= OnSimulated; S.BuildStarted -= OnLoaded; S.BuiltEvent -= OnLoaded; } }
 
         void Awake()
         {
@@ -35,7 +35,9 @@ namespace TTBT.Game
         void OnSimulated()
         {
             if (!Board || S.Grid == null || S.Sim == null) return;
-            var now = S.Grid.Occupied.ToDictionary(kv => kv.Key, kv => kv.Value);
+            // while building, react to the crew finishing pieces (BuiltGrid), not to the plan
+            var grid = S.Building ? S.BuiltGrid : S.Grid; var sim = S.ShownSim;
+            var now = grid.Occupied.ToDictionary(kv => kv.Key, kv => kv.Value);
             bool fx = !_skip && Application.isPlaying && !(S.Save != null && S.Save.ReduceMotion);
             if (fx)
             {
@@ -48,17 +50,17 @@ namespace TTBT.Game
                     if (kv.Value.Util != before.Util) Burst(_dust, p + new Vector3(0, 0.05f, 0), 6, 0.08f);
                 }
                 foreach (var c in _cells.Keys.Where(c => !now.ContainsKey(c))) Burst(_dust, Board.CellWorld(c, 0.02f), 6, 0.12f);   // removed
-                foreach (var c in S.Sim.Wet.Where(c => !_wet.Contains(c))) Burst(_splash, Board.CellWorld(c, 0.05f), 7, 0.05f);
-                foreach (var c in S.Sim.Live.Where(c => !_live.Contains(c))) Burst(_spark, Board.CellWorld(c, 0.2f), 8, 0.03f);
-                foreach (var c in S.Sim.Powered.Where(c => !_live.Contains(c) && !_wet.Contains(c))) Burst(_spark, Board.CellWorld(c, 0.15f), 6, 0.03f);
-                var lv = S.Level; var v = S.Sim.Verdicts;
+                foreach (var c in sim.Wet.Where(c => !_wet.Contains(c))) Burst(_splash, Board.CellWorld(c, 0.05f), 7, 0.05f);
+                foreach (var c in sim.Live.Where(c => !_live.Contains(c))) Burst(_spark, Board.CellWorld(c, 0.2f), 8, 0.03f);
+                foreach (var c in sim.Powered.Where(c => !_live.Contains(c) && !_wet.Contains(c))) Burst(_spark, Board.CellWorld(c, 0.15f), 6, 0.03f);
+                var lv = S.Level; var v = sim.Verdicts;
                 for (int i = 0; i < v.Length && i < _verdicts.Length; i++)
                     if (v[i] && !_verdicts[i])
                         foreach (var letter in new[] { lv.Demands[i].A, lv.Demands[i].B, lv.Demands[i].Target })
                             foreach (var b in lv.Objects(letter)) Burst(_glow, Board.CellWorld(b, 0.45f), 3, 0.05f);
             }
-            _cells = now; _wet = new HashSet<Cell>(S.Sim.Wet); _live = new HashSet<Cell>(S.Sim.Live);
-            _verdicts = (bool[])S.Sim.Verdicts.Clone(); _skip = false;
+            _cells = now; _wet = new HashSet<Cell>(sim.Wet); _live = new HashSet<Cell>(sim.Live);
+            _verdicts = (bool[])sim.Verdicts.Clone(); _skip = false;
         }
 
         static void Burst(ParticleSystem ps, Vector3 at, int count, float spread)

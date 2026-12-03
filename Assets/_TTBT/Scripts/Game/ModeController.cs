@@ -71,7 +71,7 @@ namespace TTBT.Game
 
         bool ParkedAtSite => Van && !Van.Moving && Van.Drive != null && TownView.Data != null && TownView.Data.Sites.Any(s => s.ParkRow == Van.At.Row && s.ParkCol == Van.At.Col);
 
-        public bool CanTravel => InTown && Focused;
+        public bool CanTravel => InTown && Focused && !S.Building;   // the foreman stays while his crew works
 
         public void ToTravel()
         {
@@ -97,12 +97,12 @@ namespace TTBT.Game
             if (_town) _town.Dim = planning ? 1f : 0f;
             if (Board) { Board.ShowGrid = planning; Board.Blueprint = town && S.DeferSolve && !S.Built; }
             if (Foreman) Foreman.Hidden = Current == Mode.Travel;
-            if (Hud) Hud.SetMode(Current, InTown, ParkedAtSite);
+            if (Hud) Hud.SetMode(Current, InTown, ParkedAtSite, S.Building);
         }
 
         void Update()
         {
-            if (!Foreman) Foreman = FindFirstObjectByType<Foreman>();
+            if (!Foreman) Foreman = TTBT.Game.Foreman.Main;
             if (S == null || S.Level == null) return;
             ApplyLook();
             UpdateMarkers();

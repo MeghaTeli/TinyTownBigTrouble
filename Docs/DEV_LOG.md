@@ -215,3 +215,30 @@ Started: 2026-12-02
 - Checks: all four assemblies compile; 38/38 tests (no rules changed).
 - Not yet checked in Play.
 - Next: W4 — Build with the crew. That means `BuildPlanner` (with tests), the truck and workers, build timers, speed and skip, and the networks coming alive in order.
+
+## W4 — Build with the crew (2026-12-03)
+- Built:
+  - `BuildPlanner` and `BuildTimes` (pure C#). This turns a plan into the crew's job list, one job per layer of each cell:
+    - roads first, spreading out from the end nearest the truck;
+    - then pipes and pumps in the order water reaches them;
+    - then cables in the order power reaches them.
+    - A culvert goes with the pipe or cable that completes its cell (+1 s).
+    - Times are road 2, ramp 3, bridge 5, pipe 1.5, pump 4 and cable 1 seconds. They are tuned in `BuildTimes`, the one place to change them.
+  - `GameSession`: Build now starts a crew build. `BuiltGrid` and `BuiltSim` hold only the finished pieces. `BuildPiece` makes one job real, and `FinishBuild` repairs the district (save, solved card, clear sky). The plan is locked while building.
+  - `CrewDirector`:
+    - An orange truck drives from the depot along the streets, with the camera following, and stops beside the van.
+    - Two workers (yellow and green vests) take the jobs in order, walk to each piece and work for its build time.
+    - Each finished piece turns from blueprint to solid. Water and power spread only through finished pieces, and a building lights when its finished network reaches it. Dust, splashes and sparks follow the crew, not the plan.
+    - After the last piece, the workers climb back in and the truck drives home.
+  - HUD while building: a slim progress bar ("Building: 12 of 25 pieces"), **1x / 2x / 4x** and **Skip**, in place of the toolbar and demands. Reduce motion skips at once. You can't drive off while the crew works.
+  - The worker is the foreman's code with a job queue, a speed setting and its own vest colour; the truck is the van drawing, bigger and orange.
+- Checks: all four assemblies compile; 44/44 tests in the offline runner. The 6 new tests run on every district's verified solution:
+  - one job per layer, and the finished build equals the plan and solves;
+  - roads, then water, then power;
+  - every pipe and cable is built after the piece that feeds it;
+  - roads spread from the truck without jumping;
+  - culverts go with utilities, and the times add up;
+  - the same plan always gives the same order.
+- Not yet checked in Play.
+- Not done from §5.3: cancelling a build before the crew arrives.
+- Next: W5 — Alive and progress: restoration per site from your own layout, local rain, the radio and next-goal arrow, chapter unlocks, the town map with fast travel, save version 2.
