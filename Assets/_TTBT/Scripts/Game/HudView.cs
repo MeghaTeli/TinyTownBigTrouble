@@ -48,6 +48,7 @@ namespace TTBT.Game
             _lvlId = UiKit.Text(bar, "", 22, UiKit.Head, UiKit.Ochre, TextAlignmentOptions.MidlineLeft); UiKit.Le(_lvlId, 50);
             _lvlName = UiKit.Text(bar, "", 32, UiKit.Head, UiKit.Paper, TextAlignmentOptions.MidlineLeft); UiKit.Le(_lvlName, -1, -1, 1);
             _lvlTier = UiKit.Text(bar, "", 18, UiKit.Body, UiKit.Mute, TextAlignmentOptions.MidlineLeft); UiKit.Le(_lvlTier, 120);
+            _clock = UiKit.Text(bar, "", 18, UiKit.Body, UiKit.Mute, TextAlignmentOptions.MidlineRight); UiKit.Le(_clock, 190);   // time of day and weather
             foreach (var o in new[] { "height", "road", "water", "power" }) { var k = o; _ov[o] = UiKit.IconButton(bar, $"../UI/Icons/btn_overlay_{o}", () => ToggleOverlay(k)); }
             UiKit.IconButton(bar, "../UI/Icons/btn_settings", () => Menus.ShowSettings());
         }
@@ -186,7 +187,12 @@ namespace TTBT.Game
         }
 
         public void Toast(string msg) { _toastText.text = msg; _toast.gameObject.SetActive(true); _toastUntil = Time.time + 2.2f; }
-        void Update() { if (_toast && _toast.gameObject.activeSelf && Time.time > _toastUntil) _toast.gameObject.SetActive(false); }
+        TMP_Text _clock;
+        void Update()
+        {
+            if (_toast && _toast.gameObject.activeSelf && Time.time > _toastUntil) _toast.gameObject.SetActive(false);
+            if (_clock) _clock.text = EnvironmentDirector.I ? EnvironmentDirector.I.Label : "";
+        }
 
         public void ShowReport()
         {

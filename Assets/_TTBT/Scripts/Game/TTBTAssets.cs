@@ -14,6 +14,7 @@ namespace TTBT.Game
         [Serializable] public struct ClipEntry { public string key; public AudioClip clip; }
 
         public TextAsset levelsJson;
+        [Tooltip("The town around the districts (Levels/town.json). Docs/Design/SURVEY_PLAN_BUILD.md §6.")] public TextAsset townJson;
         public Font headingFont, bodyFont, bodyBoldFont;
         [Tooltip("Saved TextMeshPro font assets (made by TTBT > 2). Scene-baked UI needs saved fonts or its text goes blank after a reload.")]
         public TMP_FontAsset headingTMP, bodyTMP, bodyBoldTMP;
@@ -50,8 +51,30 @@ namespace TTBT.Game
         public static Vector3 CellToWorld(int row, int col, int height) =>
             new Vector3((col - row) * HalfW, -(col + row) * HalfH + height * Step, 0f);
 
-        /// <summary>Draw order key (row + col, row, layer) — TDD §6. Layers 0..19 inside one cell.</summary>
-        public static int Order(int row, int col, int layer) => ((row + col) * 32 + row) * 20 + layer;
+        /// <summary>Draw order key (row + col, row, layer) — TDD §6. Layers 0..19 inside one cell.
+        /// Row is weighted by 128 (was 32) so towns up to 128 rows keep diagonals apart. Linear in row and col,
+        /// so a district at town origin (r0, c0) adds the constant <see cref="OriginOffset"/> to every local order.</summary>
+        public static int Order(int row, int col, int layer) => ((row + col) * 128 + row) * 20 + layer;
+
+        public static int OriginOffset(int row0, int col0) => ((row0 + col0) * 128 + row0) * 20;
+
+        /// <summary>World z for a draw order (Docs/Design/SURVEY_PLAN_BUILD.md §7.2, plan A). Every world sprite keeps
+        /// sortingOrder 0; with the 2D renderer's orthographic transparency sort, a nearer z draws later. The town
+        /// overflows Unity's 16-bit sortingOrder (max 32767); z does not. 5e-5 per step keeps a 128x128 town within ±33.</summary>
+        public const float DepthStep = 5e-5f;
+        public static float Depth(int order) => -order * DepthStep;
+
+        /// <summary>Moves every renderer under root from sortingOrder to z depth (orders shifted by offset).
+        /// Line renderers draw in world space, so their z is remembered in lineZ and applied when their points are set.</summary>
+        public static void ApplyDepth(Transform root, int offset, Dictionary<LineRenderer, float> lineZ = null)
+        {
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                float z = Depth(r.sortingOrder + offset); r.sortingOrder = 0;
+                if (r is LineRenderer lr) { if (lineZ != null) lineZ[lr] = z; continue; }
+                var t = r.transform; var p = t.position; t.position = new Vector3(p.x, p.y, z);
+            }
+        }
 
         public static bool InsideDiamond(Vector2 p, Vector3 centre) =>
             Mathf.Abs(p.x - centre.x) / HalfW + Mathf.Abs(p.y - centre.y) / HalfH <= 1f;

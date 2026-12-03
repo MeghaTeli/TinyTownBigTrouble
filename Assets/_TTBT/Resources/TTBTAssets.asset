@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: TTBTAssets
   m_EditorClassIdentifier: TTBT.Game::TTBT.Game.TTBTAssets
   levelsJson: {fileID: 4900000, guid: 29ca392974b94144f97db385f26680f6, type: 3}
+  townJson: {fileID: 4900000, guid: f95eaf71b31a29b409ecacf472e71b4f, type: 3}
   headingFont: {fileID: 12800000, guid: 17d99fc586b8c374099a9e79554a4ab7, type: 3}
   bodyFont: {fileID: 12800000, guid: 61954470d5035e948866f271579c9aea, type: 3}
   bodyBoldFont: {fileID: 12800000, guid: b608bdaa0ee978643be38b7757d345a1, type: 3}

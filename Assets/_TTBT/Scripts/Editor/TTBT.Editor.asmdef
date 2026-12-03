@@ -1,7 +1,7 @@
 {
     "name": "TTBT.Editor",
     "rootNamespace": "TTBT.EditorTools",
-    "references": ["TTBT.Core", "TTBT.Game", "Unity.InputSystem", "Unity.TextMeshPro"],
+    "references": ["TTBT.Core", "TTBT.Game", "Unity.InputSystem", "Unity.TextMeshPro", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

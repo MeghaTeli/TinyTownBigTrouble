@@ -58,7 +58,7 @@ namespace TTBT.Game
             var on = _aActive ? _musicA : _musicB; var off = _aActive ? _musicB : _musicA;
             on.volume = Mathf.MoveTowards(on.volume, save.Music * 0.6f, dt * 0.4f);
             off.volume = Mathf.MoveTowards(off.volume, 0, dt * 0.6f); if (off.volume <= 0 && off.isPlaying) off.Stop();
-            _storm.volume = Mathf.MoveTowards(_storm.volume, save.Ambience * 0.55f * Mathf.Max(0.15f, S.StormLevel), dt * 0.5f);
+            _storm.volume = Mathf.MoveTowards(_storm.volume, save.Ambience * 0.55f * Mathf.Max(0.15f, EnvironmentDirector.I ? Mathf.Max(EnvironmentDirector.I.Rain, EnvironmentDirector.I.Wind * 0.4f) : S.StormLevel), dt * 0.5f);
             bool playing = S.Level != null && S.Sim != null;
             _water.volume = Mathf.MoveTowards(_water.volume, playing ? Mathf.Min(1, save.Ambience * 0.04f * S.Sim.Wet.Count) : 0, dt);
             _hum.volume = Mathf.MoveTowards(_hum.volume, playing ? Mathf.Min(1, save.Ambience * 0.05f * S.Sim.Powered.Count) : 0, dt);

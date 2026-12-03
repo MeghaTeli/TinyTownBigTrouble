@@ -164,3 +164,16 @@ Started: 2026-12-02
 - Art gap: the packs have no characters or vehicles. I'm collecting packs (worker, van, truck, construction props, storm damage, town fill); the code is built with placeholders first.
 - Plan: seven new World days W1–W7 and Gate GW replace kit Days 10–11 and the city-world days. Kit Days 12–15 follow.
 - Full write-up: [Docs/Design/SURVEY_PLAN_BUILD.md](Design/SURVEY_PLAN_BUILD.md). It supersedes [CITY_WORLD.md](Design/CITY_WORLD.md).
+
+## W1 — The town, day/night and weather (2026-12-03)
+- Built:
+  - `TownData` (pure C#) reads `Levels/town.json` (24 × 34, made by `Tools/town/make_town.py`) and places T1–T3 in it. Its validator checks the town's shape, the depot, every district fitting, park spots on streets, no tall houses hiding playable cells, no overlaps, and that every park can be reached by street from the depot.
+  - `TownView` draws the town around the active district (streets, houses, shops, crates, debris, and the other districts as they are). `BoardView` draws the district at its town origin.
+  - Depth sorting now uses z instead of sorting order (`Iso.Depth`), so a town this big no longer runs out of sorting numbers.
+  - Camera: arrow keys or middle-drag to pan, wheel to zoom towards the pointer, F to frame the district again.
+  - `EnvironmentDirector`: a 12-minute day (N skips to the next part of the day), weather Clear / Overcast / Rain / Storm / Fog that changes by itself (J skips), and it clears when the district is solved. URP 2D lights for the sun, a work light, windows and streetlights. Lamps near a district come on once it is repaired.
+  - `ReactionFX`: dust when a piece goes down, splashes when water arrives, sparks when power arrives, and a glow on buildings that are restored.
+  - Tool **TTBT → 7. Render Actor Sprites…** films a Mixamo character in 8 directions at the town's angle (for the foreman and crew).
+- Checks: all four assemblies compile (Unity console clean after restart); 27/27 tests in the offline runner, including 5 new town tests.
+- Not yet checked in Play: how the town, sorting, lights and weather look. The Mixamo files have not been downloaded yet, so no actor sprites have been rendered.
+- Next: W2 — the foreman walks to each piece as it is placed.

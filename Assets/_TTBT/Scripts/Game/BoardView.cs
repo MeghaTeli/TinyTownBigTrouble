@@ -15,12 +15,14 @@ namespace TTBT.Game
             public SpriteRenderer Terrain, Tint, Road, Culvert, Pump, Pole, Hub, Storm, Lit, HeightChip, Arrow;
             public readonly SpriteRenderer[] Rails = new SpriteRenderer[4];
             public readonly LineRenderer[] PipeOuter = new LineRenderer[4], PipeInner = new LineRenderer[4], Wire = new LineRenderer[4];
-            public float RestoreT;
+            public float RestoreT, LitSince = -10f; public bool WasOk; public NightLamp Lamp;
         }
 
         readonly Dictionary<Cell, CellView> _views = new Dictionary<Cell, CellView>();
         readonly Dictionary<Cell, int> _visH = new Dictionary<Cell, int>();
+        readonly Dictionary<LineRenderer, float> _lineZ = new Dictionary<LineRenderer, float>();
         Transform _root; Material _lineMat; SpriteRenderer _ghost, _ghostPiece;
+        int _offset;   // draw-order offset of this district's town origin (Iso.OriginOffset)
         Cell? _flash; float _flashT;
         GameSession S => GameSession.I;
         TTBTAssets A => TTBTAssets.I;
@@ -59,8 +61,12 @@ namespace TTBT.Game
         {
             UiKit.KillBaked(transform, "Board");   // old runtime board, or the preview baked into the scene
             _root = new GameObject("Board").transform; _root.SetParent(transform, false); UiKit.TagPreview(_root.gameObject);
-            _views.Clear(); _visH.Clear();
+            _views.Clear(); _visH.Clear(); _lineZ.Clear();
             var lv = S.Level;
+            // Survey, Plan, Build: a district that has a town site sits at its town origin, inside the town (TownView draws the rest).
+            var site = TownView.SiteFor(lv.Id);
+            _root.localPosition = site != null ? Iso.CellToWorld(site.OriginRow, site.OriginCol, 0) : Vector3.zero;
+            _offset = site != null ? Iso.OriginOffset(site.OriginRow, site.OriginCol) : 0;
             foreach (var c in lv.AllCells())
             {
                 if (lv.Kind(c) != CellKind.Object) continue;
@@ -75,7 +81,7 @@ namespace TTBT.Game
                     var c = new Cell(r, col); var v = new CellView(); var kind = lv.Kind(c); int h = VisualHeight(c);
                     var t = new GameObject($"Cell {c}").transform; t.SetParent(_root, false);
                     var ground = Iso.CellToWorld(r, col, 0); var top = Iso.CellToWorld(r, col, h);
-                    // Positions are local to _root (city world: a district can sit anywhere in the town; see Docs/Design/CITY_WORLD.md).
+                    // Positions are local to _root, so a district can sit anywhere in the town (Docs/Design/SURVEY_PLAN_BUILD.md).
                     SR(t, "Shadow", Iso.Order(r, col, 0) - 100000, "Terrain/shadow").transform.localPosition = ground + new Vector3(0.07f, -0.1f, 0);
                     string terrain = kind == CellKind.Block ? "Terrain/rock_h1" : kind == CellKind.River ? $"Terrain/river_v{Variant(c)}" : $"Terrain/land_h{Mathf.Min(3, h)}_v{Variant(c)}";
                     v.Terrain = SR(t, "Terrain", Iso.Order(r, col, Layer.Terrain), terrain); v.Terrain.transform.localPosition = ground;
@@ -107,12 +113,14 @@ namespace TTBT.Game
                             v.Storm = SR(piece, "Storm", Iso.Order(r, col, Layer.Building), $"Buildings/{b}_storm");
                             v.Lit = SR(piece, "Restored", Iso.Order(r, col, Layer.BuildingLit), $"Buildings/{b}_restored");
                             v.Lit.color = new Color(1, 1, 1, 0);
+                            v.Lamp = NightLamp.Add(piece, new Vector3(0, 0.4f, 0), 1.15f, new Color(1f, 0.82f, 0.55f), 0.9f, false);   // lit windows at night
                         }
                     }
                     _views[c] = v;
                 }
             var gt = new GameObject("Ghost").transform; gt.SetParent(_root, false);
             _ghost = SR(gt, "GhostTile", 0); _ghostPiece = SR(gt, "GhostPiece", 0); _ghostPiece.color = new Color(1, 1, 1, 0.55f);
+            Iso.ApplyDepth(_root, _offset, _lineZ);   // sortingOrder -> z, so the board sorts with the town around it
             Refresh();
         }
 
@@ -137,6 +145,16 @@ namespace TTBT.Game
 
         /// <summary>Cell centre in world space (line renderers draw in world space), following wherever _root sits.</summary>
         Vector3 Centre(Cell c, float lift) => _root.TransformPoint(Iso.CellToWorld(c.Row, c.Col, VisualHeight(c)) + new Vector3(0, lift, 0));
+
+        /// <summary>World position of a cell's top, raised by lift (ReactionFX puts its effects here).</summary>
+        public Vector3 CellWorld(Cell c, float lift) => _root ? Centre(c, lift) : Vector3.zero;
+
+        /// <summary>Centre and a radius that covers the district (EnvironmentDirector's work light).</summary>
+        public bool TryGetBoardCentre(out Vector3 centre, out float radius)
+        {
+            centre = Vector3.zero; radius = 0; if (!_root || _views.Count == 0) return false;
+            var b = BoardBounds(); centre = new Vector3(b.center.x, b.center.y, 0); radius = Mathf.Max(b.size.x, b.size.y) * 0.62f; return true;
+        }
 
         void Refresh()
         {
@@ -175,7 +193,7 @@ namespace TTBT.Game
                     if (pj)
                     {
                         var a = Centre(c, 0.031f); var b = (a + Centre(n, 0.031f)) * 0.5f;
-                        v.PipeOuter[d].SetPositions(new[] { a, b }); v.PipeInner[d].SetPositions(new[] { a, b });
+                        Line(v.PipeOuter[d], a, b); Line(v.PipeInner[d], a, b);
                         v.PipeOuter[d].startColor = v.PipeOuter[d].endColor = wet ? PipeWetDark : PipeDryDark;
                         v.PipeInner[d].startColor = v.PipeInner[d].endColor = wet ? PipeWet : PipeDry;
                     }
@@ -184,7 +202,7 @@ namespace TTBT.Game
                     if (wj)
                     {
                         var a = Centre(c, 0.195f); var b = (a + Centre(n, un == Utility.Cable ? 0.195f : 0.12f)) * 0.5f;
-                        v.Wire[d].SetPositions(new[] { a, b }); v.Wire[d].startColor = v.Wire[d].endColor = live ? WireLive : WireDead;
+                        Line(v.Wire[d], a, b); v.Wire[d].startColor = v.Wire[d].endColor = live ? WireLive : WireDead;
                     }
                 }
                 v.Pump.sprite = u == Utility.Pump ? A.Sprite($"Pieces/Pump/{(ch == 'P' ? "fixedpump" : "pump")}_{(sim.Powered.Contains(c) ? "on" : "off")}") : null;
@@ -201,6 +219,11 @@ namespace TTBT.Game
                     if (kv.Value.Lit) { kv.Value.RestoreT = BuildingRestored(lv.Char(kv.Key)) ? 1 : 0; kv.Value.Lit.color = new Color(1, 1, 1, kv.Value.RestoreT); }
         }
 
+        void Line(LineRenderer lr, Vector3 a, Vector3 b)
+        {
+            float z = _lineZ.TryGetValue(lr, out var q) ? q : 0f; a.z = z; b.z = z; lr.SetPositions(new[] { a, b });
+        }
+
         bool BuildingRestored(char letter)
         {
             bool any = false, ok = true; var lv = S.Level;
@@ -215,8 +238,13 @@ namespace TTBT.Game
             {
                 var v = kv.Value; if (!v.Lit) continue;
                 bool ok = BuildingRestored(S.Level.Char(kv.Key));
+                if (ok && !v.WasOk) v.LitSince = Time.time; v.WasOk = ok;
                 v.RestoreT = Mathf.MoveTowards(v.RestoreT, ok ? 1 : 0, Time.deltaTime * 2.5f);
-                v.Lit.color = new Color(1, 1, 1, v.RestoreT);
+                // a building coming back flickers on, like its power catching (not with Reduce motion)
+                float k = Time.time - v.LitSince; bool still = S.Save != null && S.Save.ReduceMotion;
+                float flick = !still && k < 0.7f ? (Mathf.PerlinNoise(k * 20f, kv.Key.Key * 0.37f) > 0.4f ? 1f : 0.2f) : 1f;
+                v.Lit.color = new Color(1, 1, 1, v.RestoreT * flick);
+                if (v.Lamp) v.Lamp.On = ok;
             }
             if (_flash.HasValue && _views.TryGetValue(_flash.Value, out var fv2))
             {
@@ -232,7 +260,7 @@ namespace TTBT.Game
             if (!cell.HasValue) { _ghost.sprite = null; _ghostPiece.sprite = null; return; }
             var c = cell.Value; var pos = Iso.CellToWorld(c.Row, c.Col, VisualHeight(c));
             _ghost.transform.localPosition = _ghostPiece.transform.localPosition = pos;
-            _ghost.sortingOrder = Iso.Order(c.Row, c.Col, Layer.Ghost); _ghostPiece.sortingOrder = Iso.Order(c.Row, c.Col, Layer.GhostPiece);
+            SetZ(_ghost.transform, Iso.Order(c.Row, c.Col, Layer.Ghost)); SetZ(_ghostPiece.transform, Iso.Order(c.Row, c.Col, Layer.GhostPiece));
             _ghost.sprite = A.Sprite(p.Ok ? "Overlays/ghost_valid" : "Overlays/ghost_invalid");
             _ghostPiece.sprite = !p.Ok ? null : tool switch
             {
@@ -245,6 +273,8 @@ namespace TTBT.Game
                 _ => null
             };
         }
+
+        void SetZ(Transform t, int localOrder) { var p = t.position; t.position = new Vector3(p.x, p.y, Iso.Depth(localOrder + _offset)); }
 
         /// <summary>TDD §6 picking: test each cell's top diamond at its own height; the nearest-to-camera hit wins.</summary>
         public Cell? Pick(Vector2 world)

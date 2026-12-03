@@ -111,6 +111,31 @@ When the last piece is done:
 
 The district now stays restored in the town, built from **the player's own layout**.
 
+### 5.5 Day, night and weather (added 2026-12-03)
+
+The town has a full day (default 12 real minutes) and changing weather, so it never looks the same twice.
+
+- **Time of day:** dawn, day, dusk and night tint the whole town through one global 2D light; the sky colour follows. Every world sprite uses the lit sprite material, so nothing needs repainting.
+- **Weather:** Clear, Overcast, Rain, Storm and Fog, blending over about 6 s. A broken district pulls the sky towards rain and storm; solving it clears the sky at once, then the weather wanders (mostly fair) every 70–140 s.
+- **Night lights:** windows in restored buildings and streetlights near repaired districts glow at dusk and night. Areas still broken stay dark: the storm took their power. Lights flicker as they catch.
+- **Readability rule:** a warm work light over the active district rises with darkness, so the puzzle is always readable, even at midnight in a storm.
+- **Rain:** slants with the wind, crosses the view at any zoom, splashes on the ground. Lightning only in storms.
+- *Reduce motion* removes rain, splashes, flicker and lightning.
+- Debug keys while testing: **N** jumps to the next part of the day, **J** to the next weather.
+
+### 5.6 The town reacts while you plan (added 2026-12-03)
+
+Planning stays instant, but the town answers every move:
+
+- a dust puff where road, ramp or bridge goes down (and a smaller one for pipes, cables and removals);
+- a splash on each cell water newly reaches;
+- sparks on each cable newly live and each pump newly powered;
+- a warm glow and a flicker when a building's demand is met.
+
+These compare each simulation with the one before, so place, remove, undo, redo and hints all react the same way.
+
+**The foreman builds in front of you (W2).** When you place a piece, the foreman walks to that cell and does a short build action. The piece is placed at once in the rules, so the puzzle never waits; the foreman catches up visually. Pressing Build later still sends the full crew for the real construction (§5.3).
+
 ## 6. The town
 
 ### 6.1 Layout
@@ -198,6 +223,7 @@ Must match: true 2:1 isometric, 256 px tile width (128 px packs scale ×2), a fl
 | Priority | Item | Directions / frames |
 |---|---|---|
 | Must | Foreman or worker: walk, work (dig/hammer/carry), idle | 4 (ideally 8) directions |
+| Must | Nature as separate sprites: trees, bushes, grass tufts, flowers (for wind sway) | static; the sway is a shader |
 | Must | Van and truck | 4 directions |
 | Must | Construction props: cones, barriers, scaffolding, pipe stack, cable reel, depot yard | static |
 | Should | Storm damage: fallen trees, debris, puddles, broken poles | static, plus a "cleared" state |
@@ -214,8 +240,8 @@ Days 1–9 are done (Gate G3's hand run still to do). From here:
 
 | Day | Content |
 |---|---|
-| **W1** | Town data and rendering: `town.json`, `TownView` with chunks, the depth-sorting spike (Plan A or B), Chapter 1 area hand-made with T1–T3 placed in it, camera pan/zoom/clamp. *TTBT → Validate Town*. |
-| **W2** | The van: `Pathfinder` (with tests), click-to-move, WASD, camera follow, site markers, arriving at a site. |
+| **W1** | Town data and rendering: `town.json`, `TownView`, the depth-sorting spike (Plan A), Chapter 1 area hand-made with T1–T3 placed in it, camera pan/zoom/clamp. *TTBT → Validate Town*. **Plus** day/night, weather, night lights and town reactions (§5.5, §5.6). Chunked drawing moves to W7. |
+| **W2** | The foreman: a character (placeholder until the art arrives) who walks to each piece you place and builds it (§5.6). Then the van: `Pathfinder` (with tests), click-to-move, camera follow, site markers, arriving at a site. |
 | **W3** | Survey and Plan in place: `ModeController`, `BoardView` at the site origin, blueprint style, dimmed surroundings, per-mode HUD, back to the van. Also covers kit Day 10's HUD lessons. |
 | **W4** | Build: `BuildPlanner` (with tests), `CrewDirector`, truck and workers, timers, speed and skip, networks coming alive in order. |
 | **W5** | Alive and progress: restoration per site, local rain, radio and next-goal arrow, chapter unlocks, town map with fast travel, save version 2. |
@@ -248,6 +274,6 @@ Kit Day 11's saving work moves into W5; its card-grid map becomes the fallback.
 
 1. **Van or foreman on foot?** Proposal: van. It is faster, reads better at town zoom, and makes built roads matter.
 2. **Build only when solved, or allow partial builds?** Proposal: only when solved for now. Partial builds would need demolition and change how undo works.
-3. **Day and night?** Proposal: no. The storm already gives the mood, and lighting changes would fight puzzle readability.
+3. **Day and night?** Decided 2026-12-03: **yes** (§5.5), with the work-light rule so the puzzle stays readable.
 4. **Ambient life in unsolved areas?** Proposal: none. The contrast is the point.
 5. **Touch and mobile later?** Click-to-move and drag already work with touch, so it costs little to keep open.

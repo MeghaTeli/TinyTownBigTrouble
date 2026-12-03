@@ -53,6 +53,7 @@ namespace TTBT.EditorTools
             var s = new TextureImporterSettings(); ti.ReadTextureSettings(s);
             s.spriteMeshType = SpriteMeshType.FullRect;
             if (m.family != null) { s.spriteAlignment = (int)SpriteAlignment.Custom; s.spritePivot = m.pivot; }
+            else if (key.StartsWith("Actors/")) { s.spriteAlignment = (int)SpriteAlignment.Custom; s.spritePivot = new Vector2(0.5f, ActorSpriteRenderer.PivotY); }   // feet on the cell centre
             if (m.family == "ui9") s.spriteBorder = new Vector4(24, 24, 24, 24);
             ti.SetTextureSettings(s);
         }
@@ -89,12 +90,13 @@ namespace TTBT.EditorTools
                 lib.clips.Add(new TTBTAssets.ClipEntry { key = rel, clip = AssetDatabase.LoadAssetAtPath<AudioClip>(p) });
             }
             lib.levelsJson = AssetDatabase.LoadAssetAtPath<TextAsset>(Base + "Levels/levels.json");
+            lib.townJson = AssetDatabase.LoadAssetAtPath<TextAsset>(Base + "Levels/town.json"); TownView.Reload();
             lib.headingFont = AssetDatabase.LoadAssetAtPath<Font>(Base + "Fonts/SpaceGrotesk-Bold.ttf");
             lib.bodyFont = AssetDatabase.LoadAssetAtPath<Font>(Base + "Fonts/AtkinsonHyperlegible-Regular.ttf");
             lib.bodyBoldFont = AssetDatabase.LoadAssetAtPath<Font>(Base + "Fonts/AtkinsonHyperlegible-Bold.ttf");
             EnsureSavedAssets(lib);
             EditorUtility.SetDirty(lib); AssetDatabase.SaveAssets();
-            Debug.Log($"[TTBT] Asset library: {lib.sprites.Count} sprites, {lib.clips.Count} clips, levels {(lib.levelsJson ? "ok" : "MISSING")}, fonts {(lib.headingFont && lib.bodyFont ? "ok" : "MISSING")}.");
+            Debug.Log($"[TTBT] Asset library: {lib.sprites.Count} sprites, {lib.clips.Count} clips, levels {(lib.levelsJson ? "ok" : "MISSING")}, town {(lib.townJson ? "ok" : "MISSING")}, fonts {(lib.headingFont && lib.bodyFont ? "ok" : "MISSING")}.");
         }
 
         /// <summary>Font assets and materials saved to disk, so objects baked into the scene keep them after a reload.</summary>
@@ -136,16 +138,19 @@ namespace TTBT.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var camGo = new GameObject("Main Camera"); camGo.tag = "MainCamera";
             var cam = camGo.AddComponent<Camera>(); cam.orthographic = true; cam.orthographicSize = 3; cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color32(22, 27, 34, 255); camGo.transform.position = new Vector3(0, -2, -10); camGo.AddComponent<AudioListener>();
+            cam.backgroundColor = new Color32(22, 27, 34, 255); camGo.transform.position = new Vector3(0, -2, CameraRig.CamZ); cam.farClipPlane = 1000; camGo.AddComponent<AudioListener>();
             var es = new GameObject("EventSystem"); es.AddComponent<EventSystem>(); es.AddComponent<InputSystemUIInputModule>();
             var game = new GameObject("Game");
             game.AddComponent<GameSession>();
+            var town = new GameObject("TownView").AddComponent<TownView>(); town.transform.SetParent(game.transform);
             var board = new GameObject("BoardView").AddComponent<BoardView>(); board.transform.SetParent(game.transform);
-            var rig = game.AddComponent<CameraRig>(); rig.Board = board; rig.Cam = cam;
+            var rig = game.AddComponent<CameraRig>(); rig.Board = board; rig.Town = town; rig.Cam = cam;
             var rain = game.AddComponent<RainFX>(); rain.Cam = cam;
             var audio = new GameObject("Audio").AddComponent<AudioDirector>(); audio.transform.SetParent(game.transform);
             var hud = new GameObject("HUD").AddComponent<HudView>(); hud.transform.SetParent(game.transform);
             var menus = new GameObject("Menus").AddComponent<MenuView>(); menus.transform.SetParent(game.transform);
+            var env = new GameObject("Environment").AddComponent<EnvironmentDirector>(); env.transform.SetParent(game.transform); env.Cam = cam; env.Board = board;
+            var fx = new GameObject("ReactionFX").AddComponent<ReactionFX>(); fx.transform.SetParent(game.transform); fx.Board = board;
             var input = game.AddComponent<PlacementController>();
             input.Board = board; input.Hud = hud; input.Cam = cam;
             hud.Board = board; hud.Menus = menus; hud.Rig = rig;
@@ -179,14 +184,31 @@ namespace TTBT.EditorTools
             var board = Object.FindFirstObjectByType<BoardView>(); var hud = Object.FindFirstObjectByType<HudView>();
             var menus = Object.FindFirstObjectByType<MenuView>(); var rig = Object.FindFirstObjectByType<CameraRig>();
             var rain = Object.FindFirstObjectByType<RainFX>(); var audio = Object.FindFirstObjectByType<AudioDirector>();
+            var town = Object.FindFirstObjectByType<TownView>();
+            if (!lib.townJson) Debug.LogWarning("[TTBT] No town in the asset library. Run TTBT > 2. Rebuild Asset Library, then TTBT > 3. Build Game Scene.");
+            else if (!town) Debug.LogWarning("[TTBT] The scene has no TownView. Run TTBT > 3. Build Game Scene again.");
+            TownView.Reload(); if (town) town.BuildNow();
             if (board) board.BuildNow();
             if (menus) menus.EditorPreview(s.previewScreen);
             if (hud) hud.EditorPreview(s.previewScreen == GameSession.PreviewScreen.InDistrict);
             if (rig) { rig.TitleMode = s.previewScreen == GameSession.PreviewScreen.Title; rig.FitTo(1920, 1080, true); }
             if (rain && rain.Cam) rain.Setup();
+            var env = Object.FindFirstObjectByType<EnvironmentDirector>(); if (env) env.Setup();   // time of day and weather from its Hour / Current fields
             if (audio) audio.EditorPreview();
             EditorSceneManager.MarkSceneDirty(s.gameObject.scene);
             Debug.Log($"[TTBT] Scene preview: {d.Id} {d.Name}, {s.previewScreen}, {(s.previewSolved ? "solved layout" : "storm start")}. Save the scene to keep it.");
+        }
+
+        [MenuItem("TTBT/6. Validate Town", priority = 6)]
+        public static void ValidateTown()
+        {
+            var levels = LevelData.ListFromJson(File.ReadAllText(Base + "Levels/levels.json"));
+            var town = TownData.FromJson(File.ReadAllText(Base + "Levels/town.json")); town.Bind(levels);
+            var errs = town.Validate(levels);
+            foreach (var e in errs) Debug.LogError("[TTBT] Town: " + e);
+            Debug.Log(errs.Count == 0
+                ? $"[TTBT] Town ok: {town.Height}x{town.Width} cells, {town.Sites.Count} districts placed ({string.Join(", ", town.Sites.Select(s => s.Id))}), depot at ({town.DepotRow},{town.DepotCol})."
+                : $"[TTBT] Town has {errs.Count} problems.");
         }
 
         [MenuItem("TTBT/4. Validate Levels (quick)", priority = 4)]
