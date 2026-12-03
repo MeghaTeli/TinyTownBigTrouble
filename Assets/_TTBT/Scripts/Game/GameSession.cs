@@ -31,6 +31,16 @@ namespace TTBT.Game
 
         public int Placements, Undos, Resets, HintsUsed; float _t0; bool _solvedShown;
 
+        /// <summary>Survey, Plan, Build (Docs/Design/SURVEY_PLAN_BUILD.md §5.2–5.3): in the town a working plan is not yet a repair.
+        /// While DeferSolve is on, a solved plan only enables Build; the district counts as solved (save, solved card, clear sky)
+        /// when Build() is called. Off for districts that are not in the town, which keep the old instant flow.</summary>
+        public bool DeferSolve { get; set; }
+        /// <summary>The plan has been built: it is locked (no edits) until the district is loaded again.</summary>
+        public bool Built { get; private set; }
+        /// <summary>The district is repaired: solved, and built when building is needed.</summary>
+        public bool Restored => Sim != null && Sim.Solved && (Built || !DeferSolve);
+        public event Action BuiltEvent;
+
         public event Action LevelLoaded, Simulated, Solved;
         public event Action<string> Toast;
         public event Action<string> Sfx;              // AudioDirector listens
@@ -67,7 +77,8 @@ namespace TTBT.Game
 
         public void Load(LevelData d)
         {
-            Level = d; Grid = new GridModel(d); History.Clear(); HintStep = 0; HintText = null; _solvedShown = false;
+            Level = d; Grid = new GridModel(d); History.Clear(); HintStep = 0; HintText = null; _solvedShown = false; Built = false;
+            DeferSolve = Application.isPlaying && ModeController.I && TownView.SiteFor(d.Id) != null;   // in the town: plan, then build
             Placements = Undos = Resets = HintsUsed = 0; _t0 = Time.realtimeSinceStartup;
             Tool = Pieces.Placeable.FirstOrDefault(p => d.Budget[p] > 0);
             Sim = Simulation.Run(Grid);
@@ -89,13 +100,25 @@ namespace TTBT.Game
                 else if (!Sim.Verdicts[i] && prev.Verdicts[i]) Sfx?.Invoke("SFX/sfx_demand_lost");
             }
             Simulated?.Invoke();
-            if (Sim.Solved && !_solvedShown) OnSolved();
+            if (Sim.Solved && !_solvedShown && !DeferSolve) OnSolved();
         }
 
         public Placement Preview(Cell c) => PlacementValidator.Check(Grid, c, Tool);
 
+        /// <summary>Builds the plan. Until W4's crew this is instant (the "Skip" of §5.3).</summary>
+        public void Build()
+        {
+            if (Built || Sim == null || !Sim.Solved) return;
+            Built = true; Sfx?.Invoke("SFX/sfx_place");
+            BuiltEvent?.Invoke(); Simulated?.Invoke();
+            if (!_solvedShown) OnSolved();
+        }
+
+        bool Locked() { if (!Built) return false; Toast?.Invoke("This district is built. Load it again from the district list to plan it anew."); return true; }
+
         public void PlaceAt(Cell c)
         {
+            if (Locked()) return;
             var p = PlacementValidator.Check(Grid, c, Tool);
             if (!p.Ok) { Sfx?.Invoke("SFX/sfx_invalid"); Toast?.Invoke(PlacementValidator.Sentence(p, Tool)); return; }
             History.Do(Grid, Command.Single(c, Grid.Get(c), p.After, Tool.ToString()));
@@ -104,23 +127,25 @@ namespace TTBT.Game
 
         public void RemoveAt(Cell c)
         {
+            if (Locked()) return;
             if (!PlacementValidator.Removal(Grid, c, out var after, out _)) return;
             History.Do(Grid, Command.Single(c, Grid.Get(c), after, "remove"));
             Placements++; Sfx?.Invoke("SFX/sfx_remove"); Worked?.Invoke(c, true); Resimulate();
         }
 
-        public void Undo() { if (History.Undo(Grid)) { Undos++; Sfx?.Invoke("SFX/sfx_undo"); Resimulate(); } }
-        public void Redo() { if (History.Redo(Grid)) { Sfx?.Invoke("SFX/sfx_redo"); Resimulate(); } }
+        public void Undo() { if (Built) return; if (History.Undo(Grid)) { Undos++; Sfx?.Invoke("SFX/sfx_undo"); Resimulate(); } }
+        public void Redo() { if (Built) return; if (History.Redo(Grid)) { Sfx?.Invoke("SFX/sfx_redo"); Resimulate(); } }
 
         public void ResetDistrict()
         {
-            if (Grid.OccupiedCount == 0 && History.UndoCount == 0) return;
+            if (Locked() || (Grid.OccupiedCount == 0 && History.UndoCount == 0)) return;
             Grid = new GridModel(Level); History.Clear(); Resets++; HintStep = 0; HintText = null;
             Sfx?.Invoke("SFX/sfx_reset"); LevelLoaded?.Invoke(); Resimulate();
         }
 
         public void NextHint()
         {
+            if (Locked()) return;
             HintStep = Math.Min(3, HintStep + 1); HintsUsed = Math.Max(HintsUsed, HintStep);
             if (HintStep == 1) HintText = "<b>Rule.</b> " + Level.HintRule;
             else if (HintStep == 2) HintText = "<b>Clue.</b> " + Level.HintClue;
@@ -153,7 +178,7 @@ namespace TTBT.Game
         /// <summary>Title-screen backdrop: a finished district, no input, no saving.</summary>
         public void LoadBackdrop(LevelData d)
         {
-            Level = d; Grid = d.Solutions.Length > 0 ? GridModel.FromDrawing(d, d.Solutions[0]) : new GridModel(d); History.Clear(); _solvedShown = true;
+            Level = d; Grid = d.Solutions.Length > 0 ? GridModel.FromDrawing(d, d.Solutions[0]) : new GridModel(d); History.Clear(); _solvedShown = true; Built = true;
             Sim = Simulation.Run(Grid); LevelLoaded?.Invoke(); Simulated?.Invoke();
         }
 
@@ -172,7 +197,7 @@ namespace TTBT.Game
             get
             {
                 if (Sim == null || Level == null) return 0.85f;
-                if (Sim.Solved) return 0.05f;
+                if (Restored) return 0.05f;
                 float met = Sim.Verdicts.Count(v => v) / (float)Mathf.Max(1, Sim.Verdicts.Length);
                 return 1f - met * 0.6f;
             }

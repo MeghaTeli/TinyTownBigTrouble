@@ -203,3 +203,15 @@ Started: 2026-12-02
 - Checks: all four assemblies compile, and Unity compiled part one with no errors. 38/38 tests in the offline runner, with 3 new: every park can be reached from the depot on streets, a built road opens a route, and climbing needs a ramp on the lower cell.
 - Not yet checked in Play.
 - Next: W3 — Survey and Plan in place (blueprint style, dimmed surroundings, per-mode HUD, a "Back to van" button).
+
+## W3 — Survey and Plan in place (2026-12-03)
+- Built:
+  - **Survey.** Arriving at a district (by van, or from the district list) starts a short survey. The camera settles on the district, the town around it dims to about 60%, and a fine blueprint grid fades in over its cells. It lasts about 1.4 s; any key or click skips it, and with Reduce motion it is instant. Then Plan.
+  - **Blueprints.** In the town, planned pieces draw pale blue and slightly see-through: roads, rails, culverts, pumps and poles, and pipes and wires mixed towards blue (wet and dry still differ). The district's own fixed pump stays normal.
+  - **Build.** A working plan no longer counts as a repair in the town. The toolbar's new **Build** button lights up only when every demand holds and every pump is powered. Pressing it builds the plan at once (W4 brings the crew and the build timers). Only then do the pieces turn solid, the dimming and grid fade away, buildings light up, the sky clears, progress is saved and the solved card shows. A built plan is locked; loading the district again starts a fresh plan. Districts outside the town keep the old instant flow.
+  - **Per-mode HUD.** In the van only the top bar shows, with a **Plan here** button that works when parked at a district. In Survey only the top bar shows. In Plan you get everything, plus **‹ Van** in the top bar and **Build** in the toolbar. The solved card has a "Back to the van" button.
+- Kit Day 10 HUD tour: read; no extra work done for it. The optional first-time coach marks are not done.
+- Not done yet: the dashed outline on blueprint pieces (§5.2).
+- Checks: all four assemblies compile; 38/38 tests (no rules changed).
+- Not yet checked in Play.
+- Next: W4 — Build with the crew. That means `BuildPlanner` (with tests), the truck and workers, build timers, speed and skip, and the networks coming alive in order.

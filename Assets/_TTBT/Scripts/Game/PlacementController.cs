@@ -15,7 +15,7 @@ namespace TTBT.Game
 
         void Update()
         {
-            if (!InputEnabled || S.Level == null || Mouse.current == null || ModeController.Travelling) { Board.SetGhost(null, default, S.Tool); Hud?.SetTooltip(null, false, Vector2.zero); return; }
+            if (!InputEnabled || S.Level == null || Mouse.current == null || ModeController.BlocksPlanning) { Board.SetGhost(null, default, S.Tool); Hud?.SetTooltip(null, false, Vector2.zero); return; }
             var kb = Keyboard.current; bool ctrl = kb != null && (kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed || kb.leftCommandKey.isPressed);
             if (kb != null && !Hud.ModalOpen)
             {

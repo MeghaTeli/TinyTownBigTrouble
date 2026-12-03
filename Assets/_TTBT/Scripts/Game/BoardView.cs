@@ -12,7 +12,7 @@ namespace TTBT.Game
 
         sealed class CellView
         {
-            public SpriteRenderer Terrain, Tint, Road, Culvert, Pump, Pole, Hub, Storm, Lit, HeightChip, Arrow;
+            public SpriteRenderer Terrain, Tint, Grid, Road, Culvert, Pump, Pole, Hub, Storm, Lit, HeightChip, Arrow;
             public readonly SpriteRenderer[] Rails = new SpriteRenderer[4];
             public readonly LineRenderer[] PipeOuter = new LineRenderer[4], PipeInner = new LineRenderer[4], Wire = new LineRenderer[4];
             public float RestoreT, LitSince = -10f; public bool WasOk; public NightLamp Lamp;
@@ -24,6 +24,14 @@ namespace TTBT.Game
         Transform _root; Material _lineMat; SpriteRenderer _ghost, _ghostPiece;
         int _offset;   // draw-order offset of this district's town origin (Iso.OriginOffset)
         Cell? _flash; float _flashT;
+
+        /// <summary>Plan mode in the town (Docs/Design/SURVEY_PLAN_BUILD.md §5.2): planned pieces draw as pale blue blueprints until built.</summary>
+        public bool Blueprint { get => _bp; set { if (_bp == value) return; _bp = value; Refresh(); } }
+        /// <summary>Survey and Plan: a fine blueprint grid over the district's cells (fades in and out).</summary>
+        [System.NonSerialized] public bool ShowGrid;
+        bool _bp; float _gridA = -1f; static Sprite _gridSprite;
+        static readonly Color BlueprintSprite = new Color(0.62f, 0.8f, 1f, 0.8f), BlueprintLine = new Color(0.55f, 0.78f, 1f);
+        Color Bp(Color c) => _bp ? new Color(Mathf.Lerp(c.r, BlueprintLine.r, 0.5f), Mathf.Lerp(c.g, BlueprintLine.g, 0.5f), Mathf.Lerp(c.b, BlueprintLine.b, 0.5f), 0.85f) : c;
         GameSession S => GameSession.I;
         TTBTAssets A => TTBTAssets.I;
 
@@ -87,6 +95,7 @@ namespace TTBT.Game
                     v.Terrain = SR(t, "Terrain", Iso.Order(r, col, Layer.Terrain), terrain); v.Terrain.transform.localPosition = ground;
                     Transform piece = new GameObject("Top").transform; piece.SetParent(t, false); piece.localPosition = top;
                     v.Tint = SR(piece, "Tint", Iso.Order(r, col, Layer.Tint));
+                    if (kind == CellKind.Land || kind == CellKind.River) { v.Grid = SR(piece, "BlueprintGrid", Iso.Order(r, col, Layer.Tint)); v.Grid.sprite = GridSprite(); v.Grid.color = new Color(1, 1, 1, Mathf.Max(0, _gridA)); }
                     v.Road = SR(piece, "Road", Iso.Order(r, col, Layer.Road));
                     for (int d = 0; d < 4; d++) v.Rails[d] = SR(piece, "Rail" + Cell.DirNames[d], Iso.Order(r, col, d < 1 || d == 3 ? Layer.RailBack : Layer.RailFront), $"Pieces/Bridge/bridge_rail_{Cell.DirNames[d]}");
                     v.Culvert = SR(piece, "Culvert", Iso.Order(r, col, Layer.Culvert), "Pieces/Culvert/culvert");
@@ -194,18 +203,23 @@ namespace TTBT.Game
                     {
                         var a = Centre(c, 0.031f); var b = (a + Centre(n, 0.031f)) * 0.5f;
                         Line(v.PipeOuter[d], a, b); Line(v.PipeInner[d], a, b);
-                        v.PipeOuter[d].startColor = v.PipeOuter[d].endColor = wet ? PipeWetDark : PipeDryDark;
-                        v.PipeInner[d].startColor = v.PipeInner[d].endColor = wet ? PipeWet : PipeDry;
+                        v.PipeOuter[d].startColor = v.PipeOuter[d].endColor = Bp(wet ? PipeWetDark : PipeDryDark);
+                        v.PipeInner[d].startColor = v.PipeInner[d].endColor = Bp(wet ? PipeWet : PipeDry);
                     }
                     bool wj = isCable && (un == Utility.Cable || un == Utility.Pump || chn == 'G' || (lv.Kind(n) == CellKind.Object && lv.Demands.Any(x => x.Type == DemandType.Power && x.Target == chn)));
                     v.Wire[d].enabled = wj;
                     if (wj)
                     {
                         var a = Centre(c, 0.195f); var b = (a + Centre(n, un == Utility.Cable ? 0.195f : 0.12f)) * 0.5f;
-                        Line(v.Wire[d], a, b); v.Wire[d].startColor = v.Wire[d].endColor = live ? WireLive : WireDead;
+                        Line(v.Wire[d], a, b); v.Wire[d].startColor = v.Wire[d].endColor = Bp(live ? WireLive : WireDead);
                     }
                 }
                 v.Pump.sprite = u == Utility.Pump ? A.Sprite($"Pieces/Pump/{(ch == 'P' ? "fixedpump" : "pump")}_{(sim.Powered.Contains(c) ? "on" : "off")}") : null;
+                // blueprint: planned pieces in pale blue (the fixed pump belongs to the district, not the plan)
+                var pc = _bp ? BlueprintSprite : Color.white;
+                v.Road.color = v.Culvert.color = v.Hub.color = v.Pole.color = pc;
+                foreach (var rail in v.Rails) rail.color = pc;
+                v.Pump.color = ch == 'P' ? Color.white : pc;
                 v.HeightChip.enabled = ShowHeights && (lv.Kind(c) == CellKind.Land || ch == 'R' || ch == 'P');
                 // flow arrows: drawn on the upstream cell pointing at this one
                 v.Arrow.sprite = null;
@@ -234,10 +248,12 @@ namespace TTBT.Game
         void Update()
         {
             if (!_root || S.Level == null) return;
+            float ga = Mathf.MoveTowards(Mathf.Max(0, _gridA), ShowGrid ? 1f : 0f, Time.deltaTime * 2.5f);
+            if (!Mathf.Approximately(ga, _gridA)) { _gridA = ga; foreach (var gv in _views.Values) if (gv.Grid) gv.Grid.color = new Color(1, 1, 1, ga * 0.55f); }
             foreach (var kv in _views)
             {
                 var v = kv.Value; if (!v.Lit) continue;
-                bool ok = BuildingRestored(S.Level.Char(kv.Key));
+                bool ok = BuildingRestored(S.Level.Char(kv.Key)) && (!S.DeferSolve || S.Built);   // in the town a plan lights nothing until it is built
                 if (ok && !v.WasOk) v.LitSince = Time.time; v.WasOk = ok;
                 v.RestoreT = Mathf.MoveTowards(v.RestoreT, ok ? 1 : 0, Time.deltaTime * 2.5f);
                 // a building coming back flickers on, like its power catching (not with Reduce motion)
@@ -299,5 +315,26 @@ namespace TTBT.Game
         }
 
         public void Redraw() => Refresh();
+
+        /// <summary>One cell's blueprint grid: a thin pale-blue diamond outline with a fine centre cross, drawn in code.</summary>
+        static Sprite GridSprite()
+        {
+            if (_gridSprite) return _gridSprite;
+            const int W = 100, H = 50; var px = new Color32[W * H];
+            var line = new Color32(150, 205, 255, 255); var faint = new Color32(150, 205, 255, 110);
+            for (int x = 0; x < W; x++)
+            {
+                // diamond edges: |x - 50| / 50 + |y - 25| / 25 = 1, about 1.4 px thick
+                for (int y = 0; y < H; y++)
+                {
+                    float d = Mathf.Abs(x + 0.5f - 50f) / 50f + Mathf.Abs(y + 0.5f - 25f) / 25f;
+                    if (d <= 1f && d >= 1f - 0.056f) px[y * W + x] = line;
+                    else if (d < 0.94f && ((Mathf.Abs(x + 0.5f - 50f) < 0.6f && Mathf.Abs(y + 0.5f - 25f) < 5f) || (Mathf.Abs(y + 0.5f - 25f) < 0.5f && Mathf.Abs(x + 0.5f - 50f) < 10f))) px[y * W + x] = faint;
+                }
+            }
+            var tex = new Texture2D(W, H, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, name = "Blueprint grid" };
+            tex.SetPixels32(px); tex.Apply(false, true);
+            return _gridSprite = Sprite.Create(tex, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), 100f);
+        }
     }
 }

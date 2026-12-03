@@ -19,6 +19,11 @@ namespace TTBT.Game
 
         static TownData _data; static List<LevelData> _boundTo;
 
+        /// <summary>Survey and Plan dim the town around the district to about 60% (Docs/Design/SURVEY_PLAN_BUILD.md §5.2). 0 = full colour, 1 = dimmed.</summary>
+        [System.NonSerialized] public float Dim;
+        float _dimNow = -1f; SpriteRenderer[] _renderers = new SpriteRenderer[0];
+        static readonly Color Dimmed = new Color(0.56f, 0.59f, 0.65f);
+
         /// <summary>The town, parsed once and sized from the levels. Null if the asset library has no town.json yet.</summary>
         public static TownData Data
         {
@@ -78,6 +83,7 @@ namespace TTBT.Game
                     else DrawFiller(cell, town, r, c);
                 }
             Iso.ApplyDepth(_root, 0);
+            _renderers = _root.GetComponentsInChildren<SpriteRenderer>(true); _dimNow = -1f;   // repaint at the current dim
         }
 
         SpriteRenderer Put(Transform cell, int r, int c, int layer, string sprite, int height = 0, string name = null)
@@ -167,6 +173,12 @@ namespace TTBT.Game
         void Update()
         {
             if (!Active || S == null || S.Save == null) return;
+            float d = _dimNow < 0 ? Dim : Mathf.MoveTowards(_dimNow, Dim, Time.deltaTime * 2f);
+            if (!Mathf.Approximately(d, _dimNow))
+            {
+                _dimNow = d; var col = Color.Lerp(Color.white, Dimmed, d);
+                foreach (var r in _renderers) if (r) r.color = col;
+            }
             foreach (var (lamp, site) in _lamps) if (lamp) lamp.On = S.Save.Solved.ContainsKey(site);
         }
     }

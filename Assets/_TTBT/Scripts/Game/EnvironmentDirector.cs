@@ -100,7 +100,7 @@ namespace TTBT.Game
             if (kb != null && kb.nKey.wasPressedThisFrame) Hour = NextPhase(Hour);
             if (kb != null && kb.jKey.wasPressedThisFrame) SetWeather((Weather)(((int)Current + 1) % 5));
             // the district's state pulls the sky: solving it clears the weather at once
-            bool solved = S.Sim != null && S.Sim.Solved;
+            bool solved = S.Restored;
             if (solved && !_wasSolved) SetWeather(Weather.Clear);
             _wasSolved = solved;
             if (Time.time > _nextChange) SetWeather(Pick(S.StormLevel));

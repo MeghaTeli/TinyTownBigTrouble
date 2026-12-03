@@ -13,7 +13,9 @@ namespace TTBT.Game
         public BoardView Board; public MenuView Menus; public CameraRig Rig;
         Canvas _canvas; RectTransform _root, _demandList, _pieces, _tip, _toast, _modal, _modalBody, _modalBtns;
         TextMeshProUGUI _lvlId, _lvlName, _lvlTier, _hintText, _hintStep, _tipText, _toastText, _modalTitle, _modalText;
-        Button _undo, _redo; readonly Dictionary<string, Button> _ov = new Dictionary<string, Button>();
+        Button _undo, _redo, _van, _build; TMP_Text _vanLabel, _buildLabel; RectTransform _demandsPanel, _toolbar;
+        ModeController.Mode _mode = ModeController.Mode.Plan; bool _inTown, _canPlanHere;
+        readonly Dictionary<string, Button> _ov = new Dictionary<string, Button>();
         readonly Dictionary<Piece, (Button b, TextMeshProUGUI n, Image bg)> _pieceBtns = new Dictionary<Piece, (Button, TextMeshProUGUI, Image)>();
         float _toastUntil;
         GameSession S => GameSession.I;
@@ -45,6 +47,9 @@ namespace TTBT.Game
             var bar = UiKit.Rect(_root, "TopBar", new Vector2(0, 1), new Vector2(1, 1), new Vector2(.5f, 1), Vector2.zero, new Vector2(0, 76));
             var hl = UiKit.Layout<HorizontalLayoutGroup>(bar, 14, new RectOffset(18, 18, 12, 12), TextAnchor.MiddleLeft);
             UiKit.Button(bar, "‹ Map", () => Menus.ShowSelect(), h: 48);
+            // Survey, Plan, Build: leave the district for the van, or start planning where the van is parked
+            _van = UiKit.Button(bar, "‹ Van", () => { var m = ModeController.I; if (!m) return; if (m.Current == ModeController.Mode.Travel) m.PlanHere(); else m.ToTravel(); }, h: 48);
+            _vanLabel = _van.GetComponentInChildren<TMP_Text>(); _van.gameObject.SetActive(false);
             _lvlId = UiKit.Text(bar, "", 22, UiKit.Head, UiKit.Ochre, TextAlignmentOptions.MidlineLeft); UiKit.Le(_lvlId, 50);
             _lvlName = UiKit.Text(bar, "", 32, UiKit.Head, UiKit.Paper, TextAlignmentOptions.MidlineLeft); UiKit.Le(_lvlName, -1, -1, 1);
             _lvlTier = UiKit.Text(bar, "", 18, UiKit.Body, UiKit.Mute, TextAlignmentOptions.MidlineLeft); UiKit.Le(_lvlTier, 120);
@@ -55,7 +60,7 @@ namespace TTBT.Game
 
         void BuildDemands()
         {
-            var p = UiKit.Rect(_root, "Demands", new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -90), new Vector2(380, 0));
+            var p = _demandsPanel = UiKit.Rect(_root, "Demands", new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -90), new Vector2(380, 0));
             UiKit.PanelBg(p); var vl = UiKit.Layout<VerticalLayoutGroup>(p, 8, new RectOffset(18, 18, 16, 16));
             p.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             UiKit.Text(p, "DEMANDS", 16, UiKit.Head, UiKit.Mute);
@@ -69,7 +74,7 @@ namespace TTBT.Game
 
         void BuildToolbar()
         {
-            var t = UiKit.Rect(_root, "Toolbar", new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 18), new Vector2(0, 112));
+            var t = _toolbar = UiKit.Rect(_root, "Toolbar", new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 18), new Vector2(0, 112));
             UiKit.PanelBg(t); UiKit.Layout<HorizontalLayoutGroup>(t, 10, new RectOffset(14, 14, 12, 12), TextAnchor.MiddleCenter);
             t.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             _pieces = UiKit.Stretch(t, "Pieces"); UiKit.Layout<HorizontalLayoutGroup>(_pieces, 10, new RectOffset(0, 0, 0, 0), TextAnchor.MiddleCenter);
@@ -77,6 +82,9 @@ namespace TTBT.Game
             _undo = UiKit.IconButton(t, "../UI/Icons/btn_undo", () => S.Undo(), 56);
             _redo = UiKit.IconButton(t, "../UI/Icons/btn_redo", () => S.Redo(), 56);
             UiKit.IconButton(t, "../UI/Icons/btn_reset", () => S.ResetDistrict(), 56);
+            // Build: only when the plan works (every demand, every pump powered). Instant until W4's crew arrives.
+            _build = UiKit.Button(t, "Build", () => S.Build(), accent: true, h: 56);
+            _buildLabel = _build.GetComponentInChildren<TMP_Text>(); _build.gameObject.SetActive(false);
         }
 
         void BuildTip()
@@ -149,7 +157,13 @@ namespace TTBT.Game
                 kv.Value.bg.sprite = TTBTAssets.I.Sprite(kv.Key == S.Tool ? "../UI/Panels/button_hover" : "../UI/Panels/button");
                 kv.Value.bg.color = rem > 0 || kv.Key == S.Tool ? Color.white : new Color(1, 1, 1, .45f);
             }
-            _undo.interactable = S.History.UndoCount > 0; _redo.interactable = S.History.RedoCount > 0;
+            _undo.interactable = S.History.UndoCount > 0 && !S.Built; _redo.interactable = S.History.RedoCount > 0 && !S.Built;
+            if (_build)
+            {
+                _build.gameObject.SetActive(_inTown && S.DeferSolve);
+                _build.interactable = S.Sim != null && S.Sim.Solved && !S.Built;
+                _buildLabel.text = S.Built ? "Built" : "Build";
+            }
         }
 
         void Refresh()
@@ -186,6 +200,26 @@ namespace TTBT.Game
             _tip.anchoredPosition = screen * k + new Vector2(18, -18);
         }
 
+        /// <summary>Per-mode HUD (Docs/Design/SURVEY_PLAN_BUILD.md §5): Travel shows the top bar only (no puzzle panels),
+        /// Survey shows nothing but the top bar while the camera settles, Plan shows everything plus Build and "‹ Van".</summary>
+        public void SetMode(ModeController.Mode mode, bool inTown, bool canPlanHere)
+        {
+            if (mode == _mode && inTown == _inTown && canPlanHere == _canPlanHere) return;
+            _mode = mode; _inTown = inTown; _canPlanHere = canPlanHere;
+            bool plan = mode == ModeController.Mode.Plan;
+            if (_demandsPanel) _demandsPanel.gameObject.SetActive(plan);
+            if (_toolbar) _toolbar.gameObject.SetActive(plan);
+            foreach (var b in _ov.Values) b.gameObject.SetActive(plan);
+            if (_van)
+            {
+                _van.gameObject.SetActive(inTown && mode != ModeController.Mode.Survey);
+                _vanLabel.text = mode == ModeController.Mode.Travel ? "Plan here" : "‹ Van";
+                _van.interactable = mode != ModeController.Mode.Travel || canPlanHere;
+            }
+            if (!plan) SetTooltip(null, false, Vector2.zero);
+            if (S && S.Level != null && S.Grid != null) RefreshToolbar();
+        }
+
         public void Toast(string msg) { _toastText.text = msg; _toast.gameObject.SetActive(true); _toastUntil = Time.time + 2.2f; }
         TMP_Text _clock;
         void Update()
@@ -220,6 +254,7 @@ namespace TTBT.Game
             _pending = () =>
             {
                 var btns = new List<(string, System.Action, bool)> { ("Stay here", null, false), ("District map", () => Menus.ShowSelect(), false) };
+                if (ModeController.I && ModeController.I.CanTravel) btns.Add(("Back to the van", () => ModeController.I.ToTravel(), false));
                 if (next != null) btns.Add(("Next: " + next.Name, () => S.Load(next), true));
                 Modal($"<color=#7EB076>{lv.Name}</color> is running again","Every demand holds at once, inside the budget.\n\n" + stats + "\n\n" + solver, btns.ToArray());
             };

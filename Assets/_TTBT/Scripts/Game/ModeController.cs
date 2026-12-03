@@ -7,23 +7,28 @@ using UnityEngine.InputSystem;
 
 namespace TTBT.Game
 {
-    /// <summary>Travel and Plan (Docs/Design/SURVEY_PLAN_BUILD.md §5, W2 part two; W3 adds Survey, blueprints and per-mode HUD).
-    /// Plan is the puzzle as before. Esc in Plan steps back into the van: Travel. In Travel, click a street to drive there
+    /// <summary>Travel, Survey and Plan (Docs/Design/SURVEY_PLAN_BUILD.md §5; W2 part two and W3).
+    /// Survey: on arriving at a district the camera settles on it, the town around dims and the blueprint grid fades in
+    /// (about 1.4 s, any key or click skips it). Plan: the puzzle, with planned pieces as blueprints, until Build.
+    /// Esc or "‹ Van" in Plan steps back into the van: Travel. In Travel, click a street to drive there
     /// (click a district to drive to its park), and Shift drives faster. Arriving at a district's park cell starts planning there.
     /// Site markers (a cone and a pulsing ring at each park) show in Travel: orange = to fix, green = repaired, grey = locked.
     /// Esc in Travel opens the district list. Districts that aren't in the town keep the old flow.</summary>
     public sealed class ModeController : MonoBehaviour
     {
-        public enum Mode { Plan, Travel }
+        public enum Mode { Plan, Travel, Survey }
         public static ModeController I { get; private set; }
         public static bool Travelling => I && I.Current == Mode.Travel;
+        /// <summary>True when puzzle input is off: in the van or while surveying.</summary>
+        public static bool BlocksPlanning => I && I.Current != Mode.Plan;
+        public float SurveySeconds = 1.4f;
 
         public CameraRig Rig; public HudView Hud; public PlacementController Placement; public Van Van; public Foreman Foreman; public BoardView Board; public Camera Cam;
         public Mode Current { get; private set; } = Mode.Plan;
 
         GameSession S => GameSession.I;
         Transform _markers; TownData _markersFor; readonly List<(TownSite site, SpriteRenderer cone, SpriteRenderer ring)> _marks = new List<(TownSite, SpriteRenderer, SpriteRenderer)>();
-        static Sprite _coneSprite; int _modeFrame = -1;
+        static Sprite _coneSprite; int _modeFrame = -1; float _surveyUntil; TownView _town;
 
         void OnEnable() { I = this; if (S) S.LevelLoaded += OnLoaded; }
         void OnDisable() { if (S) S.LevelLoaded -= OnLoaded; if (Van) Van.Arrived -= OnArrived; if (I == this) I = null; }
@@ -45,10 +50,26 @@ namespace TTBT.Game
 
         void Start() { if (Van) { Van.Arrived -= OnArrived; Van.Arrived += OnArrived; } }
 
-        bool InTown => Application.isPlaying && S.Level != null && TownView.SiteFor(S.Level.Id) != null && Van && Van.Drive != null;
+        bool SiteHere => Application.isPlaying && S.Level != null && TownView.SiteFor(S.Level.Id) != null;
+        bool InTown => SiteHere && Van && Van.Drive != null;
         bool Focused => Placement && Placement.InputEnabled && !(Hud && Hud.ModalOpen);   // no menu screen or modal open
 
-        void OnLoaded() { BuildMarkers(); ToPlan(); }
+        void OnLoaded() { BuildMarkers(); if (SiteHere) ToSurvey(); else ToPlan(); }
+
+        /// <summary>Step out at the district: the camera settles, the town dims, the grid fades in. Then Plan.</summary>
+        public void ToSurvey()
+        {
+            Current = Mode.Survey; _modeFrame = Time.frameCount;
+            bool still = S.Save != null && S.Save.ReduceMotion;
+            _surveyUntil = Time.time + (still ? 0f : SurveySeconds);
+            if (Van) Van.Stop();
+            if (Rig) { Rig.FollowTarget(null); if (Application.isPlaying) Rig.Fit(); }
+        }
+
+        /// <summary>"Plan here" in the van: works when parked at a district's park cell.</summary>
+        public void PlanHere() { if (Current == Mode.Travel && !Van.Moving) OnArrived(Van.At); }
+
+        bool ParkedAtSite => Van && !Van.Moving && Van.Drive != null && TownView.Data != null && TownView.Data.Sites.Any(s => s.ParkRow == Van.At.Row && s.ParkCol == Van.At.Col);
 
         public bool CanTravel => InTown && Focused;
 
@@ -62,16 +83,36 @@ namespace TTBT.Game
 
         public void ToPlan()
         {
+            bool fromSurvey = Current == Mode.Survey;
             Current = Mode.Plan; _modeFrame = Time.frameCount;
             if (Van) Van.Stop();
-            if (Rig) { Rig.FollowTarget(null); if (Application.isPlaying) Rig.Fit(); }
+            if (Rig && !fromSurvey) { Rig.FollowTarget(null); if (Application.isPlaying) Rig.Fit(); }   // Survey already framed it
+        }
+
+        /// <summary>What each mode looks like: dimmed town, blueprint grid and pieces, foreman in or out of the van, HUD panels.</summary>
+        void ApplyLook()
+        {
+            if (!_town) _town = FindFirstObjectByType<TownView>();
+            bool town = SiteHere, planning = town && (Current == Mode.Survey || Current == Mode.Plan) && !S.Built;
+            if (_town) _town.Dim = planning ? 1f : 0f;
+            if (Board) { Board.ShowGrid = planning; Board.Blueprint = town && S.DeferSolve && !S.Built; }
+            if (Foreman) Foreman.Hidden = Current == Mode.Travel;
+            if (Hud) Hud.SetMode(Current, InTown, ParkedAtSite);
         }
 
         void Update()
         {
             if (!Foreman) Foreman = FindFirstObjectByType<Foreman>();
-            if (Foreman) Foreman.Hidden = Current == Mode.Travel;
+            if (S == null || S.Level == null) return;
+            ApplyLook();
             UpdateMarkers();
+            if (Current == Mode.Survey)
+            {
+                var k = Keyboard.current; var m = Mouse.current;
+                bool skip = Time.frameCount != _modeFrame && ((k != null && k.anyKey.wasPressedThisFrame) || (m != null && (m.leftButton.wasPressedThisFrame || m.rightButton.wasPressedThisFrame)));
+                if (Time.time >= _surveyUntil || skip) ToPlan();
+                return;
+            }
             if (Current != Mode.Travel) return;
             if (!InTown) { ToPlan(); return; }
             if (!Focused || Time.frameCount == _modeFrame) return;   // the key that switched modes is not read twice
@@ -127,12 +168,12 @@ namespace TTBT.Game
             if (Current != Mode.Travel) return;
             var site = TownView.Data?.Sites.FirstOrDefault(s => s.ParkRow == at.Row && s.ParkCol == at.Col);
             if (site == null) return;
-            if (site.Id == S.Level.Id) { ToPlan(); return; }
+            if (site.Id == S.Level.Id) { ToSurvey(); return; }
             var lv = S.Levels.FirstOrDefault(l => l.Id == site.Id);
             if (lv == null) return;
             if (!S.Save.IsUnlocked(lv)) { Hud.Toast($"{lv.Id} is still locked. Finish the districts before it first."); return; }
             Van.KeepPositionOnLoad = true;
-            S.Load(lv);   // LevelLoaded puts us in Plan, framed on the new district
+            S.Load(lv);   // LevelLoaded starts Survey, framed on the new district
         }
 
         // ---- site markers ----
